@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симулятор Telegram-бота для записи клиентов</title>
+<style>
+:root{
+  --accent:#2AABEE; --ink:#13202A; --muted:#64748B; --line:#DCE3EA; --surface:#FFFFFF; --soft:#F1F5F9;
+  --tg-head:#517DA2; --chat:#D5E5CE; --me:#E1FEC6; --ok:#15803D; --danger:#B91C1C;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;color:var(--ink);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* весь симулятор = ровно высота iframe, без прокрутки страницы */
+#app{height:100vh;min-height:540px;max-width:940px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;min-width:0}
+.title .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;font-weight:700;letter-spacing:.03em;background:var(--accent);color:#fff;border-radius:999px;padding:2px 8px;text-transform:uppercase}
+.ctrls{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{position:relative;border:0;background:none;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button .dot{position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:#EF4444}
+
+.stage{flex:1;min-height:0;display:flex;justify-content:center}
+
+/* Telegram */
+.phone{width:min(430px,100%);height:100%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.45);
+  background:var(--chat) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='10' cy='10' r='2' fill='%23ffffff' fill-opacity='.35'/%3E%3Ccircle cx='40' cy='35' r='3' fill='%23ffffff' fill-opacity='.25'/%3E%3C/svg%3E")}
+.head{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--tg-head);color:#fff;flex:none}
+.head b{display:block;font-size:15px;line-height:1.2}
+.head small{font-size:12.5px;opacity:.85}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#9CC9EE);display:grid;place-items:center;font-size:19px;flex:none}
+.restart{margin-left:auto;border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px;flex:none}
+.feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;flex-direction:column;max-width:88%}
+.row.bot{align-self:flex-start}
+.row.me{align-self:flex-end;align-items:flex-end}
+.msg{background:#fff;color:#13202A;border-radius:14px 14px 14px 4px;padding:7px 10px 5px;font-size:14.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.12);display:grid}
+.row.me .msg{background:var(--me);border-radius:14px 14px 4px 14px}
+.txt{white-space:pre-line;overflow-wrap:anywhere}
+.time{justify-self:end;font-size:11px;color:#8C9AA5;margin-top:1px}
+.row.me .time{color:#5E8C5E}
+.kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px;margin-top:4px;width:100%;min-width:240px}
+.kb button{border:0;border-radius:8px;background:rgba(70,100,130,.58);color:#fff;font-size:13.5px;font-weight:600;padding:9px 6px;line-height:1.25}
+.kb button:hover:not(:disabled){background:rgba(50,85,120,.8)}
+.kb button:disabled{opacity:.42;cursor:default}
+.sys{align-self:center;background:rgba(0,0,0,.25);color:#fff;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;margin:6px 0;text-align:center;max-width:92%}
+.typing{display:flex;gap:4px;padding:11px 12px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9AA8B3;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.inbar{display:flex;gap:8px;padding:8px;background:#fff;border-top:1px solid #E3E8EC;flex:none}
+.inbar input{flex:1;border:0;background:#F1F3F5;border-radius:999px;padding:10px 14px;color:#13202A;min-width:0}
+.inbar input:disabled{opacity:.6}
+.inbar button{border:0;width:42px;height:42px;border-radius:50%;background:var(--tg-head);color:#fff;font-size:17px;flex:none}
+.inbar button:disabled{opacity:.4}
+
+/* кабинет владельца */
+.owner{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px}
+@media (max-width:660px){.owner{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
+.owner .phone{width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);flex:none}
+.card-h b{font-size:15px}
+.count{font-size:12.5px;font-weight:700;background:var(--soft);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;display:grid;gap:8px;align-content:start}
+.bk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:3px;font-size:14px}
+.bk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bk-h b{font-size:14.5px}
+.bk .m{color:var(--muted)}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.ok{background:#DCFCE7;color:var(--ok)}
+.st.x{background:#FEE2E2;color:var(--danger)}
+.bk.cancelled{opacity:.6}
+.bk-a{margin-top:6px}
+.btn-x{border:1px solid currentColor;background:none;color:var(--danger);border-radius:10px;padding:5px 11px;font-size:13px;font-weight:600}
+.empty{color:var(--muted);font-size:14px;padding:6px 4px}
+
+.cta{display:flex;justify-content:center;flex:none}
+.cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--accent);color:#fff;font-weight:700;
+  border-radius:14px;padding:11px 20px;box-shadow:0 10px 22px -12px var(--accent);text-align:center}
+.cta a:hover{filter:brightness(1.08)}
+@media (prefers-reduced-motion: reduce){.typing i{animation:none;opacity:.7}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= НАСТРОЙКИ ================= */
+// Куда ведёт кнопка «Хочу такого бота» (Telegram без @)
+const CONTACT_TG = "AutomationPythonDeveloper";
+// Валюта в ценах
+const CUR = "zł";
+
+/* ================= НИШИ (?niche=...) =================
+   Чтобы добавить нишу: скопируйте блок, поменяйте ключ, тексты и услуги.
+   masters — мастера (пусто = без выбора мастера), m — какие мастера делают услугу,
+   min — длительность в минутах, price — цена, daysOff — выходные (1 = пн … 7 = вс). */
+const NICHES = {
+  beauty:{icon:"💇‍♀️", accent:"#C2417F", name:{ru:"Beauty Studio",uk:"Beauty Studio"},
+    address:{ru:"ул. Цветочная, 7",uk:"вул. Квіткова, 7"}, open:10, close:20, daysOff:[7],
+    masters:[{id:"anna",ru:"Анна",uk:"Анна"},{id:"maria",ru:"Мария",uk:"Марія"},{id:"sofia",ru:"София",uk:"Софія"}],
+    services:[
+      {id:"cut",ru:"Стрижка и укладка",uk:"Стрижка та укладання",min:60,price:120,m:["anna","maria"]},
+      {id:"color",ru:"Окрашивание в один тон",uk:"Фарбування в один тон",min:120,price:250,m:["anna","maria"]},
+      {id:"mani",ru:"Маникюр с покрытием",uk:"Манікюр з покриттям",min:90,price:130,m:["sofia"]},
+      {id:"brows",ru:"Коррекция бровей",uk:"Корекція брів",min:30,price:60,m:["sofia"]}]},
+  barber:{icon:"💈", accent:"#1F2937", name:{ru:"Barbershop",uk:"Barbershop"},
+    address:{ru:"ул. Кленовая, 12",uk:"вул. Кленова, 12"}, open:9, close:21, daysOff:[],
+    masters:[{id:"max",ru:"Макс",uk:"Макс"},{id:"oleg",ru:"Олег",uk:"Олег"}],
+    services:[
+      {id:"men",ru:"Мужская стрижка",uk:"Чоловіча стрижка",min:60,price:80},
+      {id:"combo",ru:"Стрижка + борода",uk:"Стрижка + борода",min:90,price:120},
+      {id:"beard",ru:"Оформление бороды",uk:"Оформлення бороди",min:30,price:60},
+      {id:"kid",ru:"Детская стрижка",uk:"Дитяча стрижка",min:30,price:60}]},
+  massage:{icon:"💆", accent:"#2F855A", name:{ru:"Массажный кабинет",uk:"Масажний кабінет"},
+    address:{ru:"ул. Солнечная, 3",uk:"вул. Сонячна, 3"}, open:9, close:19, daysOff:[7],
+    masters:[{id:"irina",ru:"Ирина",uk:"Ірина"}],
+    services:[
+      {id:"back",ru:"Массаж спины",uk:"Масаж спини",min:30,price:100},
+      {id:"full",ru:"Общий массаж",uk:"Загальний масаж",min:60,price:180},
+      {id:"anti",ru:"Антицеллюлитный массаж",uk:"Антицелюлітний масаж",min:60,price:160},
+      {id:"relax",ru:"Расслабляющий массаж",uk:"Розслаблюючий масаж",min:90,price:250}]},
+  nails:{icon:"💅", accent:"#7C3AED", name:{ru:"Nail Studio",uk:"Nail Studio"},
+    address:{ru:"ул. Садовая, 21",uk:"вул. Садова, 21"}, open:10, close:20, daysOff:[7],
+    masters:[{id:"olga",ru:"Ольга",uk:"Ольга"},{id:"katya",ru:"Катя",uk:"Катя"}],
+    services:[
+      {id:"mani",ru:"Маникюр без покрытия",uk:"Манікюр без покриття",min:45,price:60},
+      {id:"gel",ru:"Маникюр с гель-лаком",uk:"Манікюр з гель-лаком",min:90,price:120},
+      {id:"pedi",ru:"Педикюр",uk:"Педикюр",min:90,price:150},
+      {id:"ext",ru:"Наращивание ногтей",uk:"Нарощування нігтів",min:150,price:220}]},
+  bakery:{icon:"🎂", accent:"#C05621", kind:"order", name:{ru:"Кондитерская",uk:"Кондитерська"},
+    address:{ru:"ул. Сахарная, 5",uk:"вул. Цукрова, 5"}, open:8, close:18, daysOff:[1], masters:[],
+    services:[
+      {id:"cake",ru:"Торт на заказ, 1 кг",uk:"Торт на замовлення, 1 кг",min:60,price:150},
+      {id:"cup",ru:"Капкейки, 6 шт.",uk:"Капкейки, 6 шт.",min:60,price:60},
+      {id:"honey",ru:"Медовик, 1 кг",uk:"Медівник, 1 кг",min:60,price:110},
+      {id:"ecl",ru:"Эклеры, 12 шт.",uk:"Еклери, 12 шт.",min:60,price:80}]},
+  auto:{icon:"🔧", accent:"#2563EB", name:{ru:"Автосервис",uk:"Автосервіс"},
+    address:{ru:"ул. Гаражная, 40",uk:"вул. Гаражна, 40"}, open:8, close:18, daysOff:[7], masters:[],
+    services:[
+      {id:"oil",ru:"Замена масла",uk:"Заміна оливи",min:60,price:150},
+      {id:"tires",ru:"Шиномонтаж, 4 колеса",uk:"Шиномонтаж, 4 колеса",min:60,price:120},
+      {id:"diag",ru:"Компьютерная диагностика",uk:"Комп’ютерна діагностика",min:60,price:100},
+      {id:"brakes",ru:"Замена тормозных колодок",uk:"Заміна гальмівних колодок",min:120,price:200}]}
+};
+
+/* ================= ТЕКСТЫ ================= */
+const TXT = {
+ru:{tabClient:"Клиент",tabOwner:"Владелец",demo:"Демо",lang:"Язык",mode:"Режим",online:"бот · в сети",
+ hello:"Здравствуйте! Я бот «{n}» 👋\nЗапишу вас на удобное время, подскажу цены и часы работы.",
+ hint:"Это демо: всё работает прямо здесь, данные никуда не отправляются",
+ menu:"Что хотите сделать?",bBook:"📅 Записаться",bPrices:"💰 Цены",bWhere:"📍 Адрес и часы",bAsk:"❓ Задать вопрос",bMenu:"⬅️ Меню",
+ prices:"Наши цены:",where:"📍 {a}\n🕘 Работаем {o}–{c}{off}",closedOn:"\nВыходной: {d}",
+ askQ:"Напишите вопрос — я передам его владельцу.",askDone:"Спасибо! Вопрос уже у владельца, он скоро ответит здесь.",
+ chooseSvc:"Выберите услугу:",chooseMaster:"К кому записаться?",anyMaster:"👥 Любой свободный",chooseDay:"Выберите день:",
+ chooseTime:"Свободное время — {d}:",noTime:"В этот день всё занято. Выберите другой день:",
+ noDays:"В ближайшие дни свободного времени нет. Задайте вопрос — владелец подберёт время.",
+ taken:"Это время только что заняли. Выберите другой день:",
+ rodo:"Перед записью: имя и телефон нужны только для записи и напоминаний (RODO). Удалим по первой просьбе.",rodoOk:"✅ Согласен(на)",
+ askName:"Как вас зовут?",askPhone:"Ваш номер телефона?",sharePhone:"📱 Поделиться номером",errPhone:"В номере должно быть не меньше 9 цифр.",
+ check:"Проверьте, пожалуйста:",bConfirm:"✅ Подтвердить",bChange:"✏️ Изменить",
+ booked:"Готово! Вы записаны на {d} в {t} ✅\nНапомню за день.",
+ later:"⏰ Прошло время… за день до визита",remind:"Напоминание: завтра в {t} — {s}. Ждём вас!",
+ bCome:"👍 Приду",bMove:"🔁 Перенести",bCancel:"❌ Отменить",came:"Отлично, ждём! 🙌",moved:"Хорошо, выберите новый день:",
+ cancelled:"Визит отменён. Записаться снова можно в любой момент.",
+ typeHere:"Сообщение",waitBtn:"Нажмите кнопку выше",send:"Отправить",restart:"Начать заново",
+ ownerChat:"Уведомления владельцу",ownerSub:"так владелец видит всё в Telegram",
+ newBooking:"🔔 Новая запись",newQ:"❓ Новый вопрос",cancelN:"❌ Клиент отменил запись",moveN:"🔁 Клиент переносит запись",ownerCancelN:"✋ Вы отменили запись",
+ list:"Записи",empty:"Пока пусто. Перейдите во вкладку «Клиент» и запишитесь.",noNotes:"Уведомлений пока нет.",
+ stOk:"записан",stCancel:"отменено",ownerCancel:"Отменить",
+ ownerCancelMsg:"К сожалению, администратор отменил ваш визит {d} в {t}. Выберите другое время:",
+ cta:"Хочу такого бота для своего бизнеса",ctaMsg:"Здравствуйте! Посмотрел демо бота «{n}» на сайте. Хочу такого же для своего бизнеса.",
+ h:"ч",min:"мин"},
+uk:{tabClient:"Клієнт",tabOwner:"Власник",demo:"Демо",lang:"Мова",mode:"Режим",online:"бот · онлайн",
+ hello:"Вітаю! Я бот «{n}» 👋\nЗапишу вас на зручний час, підкажу ціни та години роботи.",
+ hint:"Це демо: усе працює просто тут, дані нікуди не надсилаються",
+ menu:"Що бажаєте зробити?",bBook:"📅 Записатися",bPrices:"💰 Ціни",bWhere:"📍 Адреса і години",bAsk:"❓ Поставити питання",bMenu:"⬅️ Меню",
+ prices:"Наші ціни:",where:"📍 {a}\n🕘 Працюємо {o}–{c}{off}",closedOn:"\nВихідний: {d}",
+ askQ:"Напишіть питання — я передам його власнику.",askDone:"Дякую! Питання вже у власника, він скоро відповість тут.",
+ chooseSvc:"Оберіть послугу:",chooseMaster:"До кого записатися?",anyMaster:"👥 Будь-хто вільний",chooseDay:"Оберіть день:",
+ chooseTime:"Вільний час — {d}:",noTime:"Цього дня все зайнято. Оберіть інший день:",
+ noDays:"Найближчими днями вільного часу немає. Поставте питання — власник підбере час.",
+ taken:"Цей час щойно зайняли. Оберіть інший день:",
+ rodo:"Перед записом: ім’я та телефон потрібні лише для запису й нагадувань (RODO). Видалимо на перше прохання.",rodoOk:"✅ Погоджуюсь",
+ askName:"Як вас звати?",askPhone:"Ваш номер телефону?",sharePhone:"📱 Поділитися номером",errPhone:"У номері має бути щонайменше 9 цифр.",
+ check:"Перевірте, будь ласка:",bConfirm:"✅ Підтвердити",bChange:"✏️ Змінити",
+ booked:"Готово! Ви записані на {d} о {t} ✅\nНагадаю за день.",
+ later:"⏰ Минув час… за день до візиту",remind:"Нагадування: завтра о {t} — {s}. Чекаємо на вас!",
+ bCome:"👍 Прийду",bMove:"🔁 Перенести",bCancel:"❌ Скасувати",came:"Чудово, чекаємо! 🙌",moved:"Добре, оберіть новий день:",
+ cancelled:"Візит скасовано. Записатися знову можна будь-коли.",
+ typeHere:"Повідомлення",waitBtn:"Натисніть кнопку вище",send:"Надіслати",restart:"Почати знову",
+ ownerChat:"Сповіщення власнику",ownerSub:"так власник бачить усе в Telegram",
+ newBooking:"🔔 Новий запис",newQ:"❓ Нове питання",cancelN:"❌ Клієнт скасував запис",moveN:"🔁 Клієнт переносить запис",ownerCancelN:"✋ Ви скасували запис",
+ list:"Записи",empty:"Поки порожньо. Перейдіть на вкладку «Клієнт» і запишіться.",noNotes:"Сповіщень поки немає.",
+ stOk:"записаний",stCancel:"скасовано",ownerCancel:"Скасувати",
+ ownerCancelMsg:"На жаль, адміністратор скасував ваш візит {d} о {t}. Оберіть інший час:",
+ cta:"Хочу такого бота для свого бізнесу",ctaMsg:"Вітаю! Подивився демо бота «{n}» на сайті. Хочу такого ж для свого бізнесу.",
+ h:"год",min:"хв"}
+};
+/* тексты для ниш-заказов (кондитерская): заказ и время выдачи вместо визита */
+const ORDER_TXT = {
+ru:{hello:"Здравствуйте! Я бот «{n}» 👋\nПриму заказ, подскажу цены и часы работы.",bBook:"🎂 Сделать заказ",
+ chooseSvc:"Что хотите заказать?",chooseDay:"Когда заберёте заказ?",chooseTime:"Во сколько забрать — {d}?",
+ noTime:"На этот день заказы закончились. Выберите другой день:",
+ rodo:"Перед заказом: имя и телефон нужны только для заказа и напоминаний (RODO). Удалим по первой просьбе.",
+ booked:"Заказ принят! Забрать {d} в {t} ✅\nНапомню за день.",later:"⏰ Прошло время… за день до выдачи",
+ remind:"Напоминание: завтра в {t} ваш заказ — {s} — будет готов. Ждём!",bCome:"👍 Заберу",
+ cancelled:"Заказ отменён. Заказать снова можно в любой момент.",
+ newBooking:"🔔 Новый заказ",cancelN:"❌ Клиент отменил заказ",moveN:"🔁 Клиент переносит заказ",ownerCancelN:"✋ Вы отменили заказ",
+ list:"Заказы",empty:"Пока пусто. Перейдите во вкладку «Клиент» и сделайте заказ.",stOk:"принят",
+ ownerCancelMsg:"К сожалению, мы не успеваем к {d}, {t}. Выберите другое время:"},
+uk:{hello:"Вітаю! Я бот «{n}» 👋\nПрийму замовлення, підкажу ціни та години роботи.",bBook:"🎂 Зробити замовлення",
+ chooseSvc:"Що бажаєте замовити?",chooseDay:"Коли заберете замовлення?",chooseTime:"О котрій забрати — {d}?",
+ noTime:"На цей день замовлення вже не приймаємо. Оберіть інший день:",
+ rodo:"Перед замовленням: ім’я та телефон потрібні лише для замовлення й нагадувань (RODO). Видалимо на перше прохання.",
+ booked:"Замовлення прийнято! Забрати {d} о {t} ✅\nНагадаю за день.",later:"⏰ Минув час… за день до видачі",
+ remind:"Нагадування: завтра о {t} ваше замовлення — {s} — буде готове. Чекаємо!",bCome:"👍 Заберу",
+ cancelled:"Замовлення скасовано. Замовити знову можна будь-коли.",
+ newBooking:"🔔 Нове замовлення",cancelN:"❌ Клієнт скасував замовлення",moveN:"🔁 Клієнт переносить замовлення",ownerCancelN:"✋ Ви скасували замовлення",
+ list:"Замовлення",empty:"Поки порожньо. Перейдіть на вкладку «Клієнт» і зробіть замовлення.",stOk:"прийнято",
+ ownerCancelMsg:"На жаль, ми не встигаємо до {d}, {t}. Оберіть інший час:"}
+};
+
+/* ================= ПАРАМЕТРЫ ССЫЛКИ ================= */
+const P = new URLSearchParams(location.search);
+const NICHE_ID = Object.prototype.hasOwnProperty.call(NICHES, P.get("niche")) ? P.get("niche") : "beauty";
+const N = NICHES[NICHE_ID];
+let lang = P.get("lang") === "uk" || P.get("lang") === "ua" ? "uk" : "ru";
+if(/^#[0-9a-fA-F]{6}$/.test(N.accent || "")) document.documentElement.style.setProperty("--accent", N.accent);
+
+const T = (k, v) => {
+  let s = (N.kind === "order" && ORDER_TXT[lang][k] != null) ? ORDER_TXT[lang][k] : TXT[lang][k];
+  if(s == null) s = TXT.ru[k] || k;
+  if(v) for(const n in v) s = s.split("{"+n+"}").join(v[n]);
+  return s;
+};
+const loc = () => lang === "uk" ? "uk-UA" : "ru-RU";
+const nm = o => o ? (o[lang] || o.ru || "") : "";
+const svc = id => N.services.find(s => s.id === id);
+const mname = id => { const m = (N.masters || []).find(x => x.id === id); return m ? nm(m) : ""; };
+const price = s => s.price + " " + CUR;
+const dur = s => { if(N.kind === "order") return ""; const h = Math.floor(s.min/60), m = s.min % 60; return (h ? h+" "+T("h") : "") + (h && m ? " " : "") + (m ? m+" "+T("min") : ""); };
+
+/* ================= ДАТЫ И СВОБОДНОЕ ВРЕМЯ ================= */
+const pad = n => String(n).padStart(2,"0");
+const keyOf = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseKey = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y,m-1,d); };
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const hm = x => pad(Math.floor(x/60))+":"+pad(x%60);
+const cap = s => s ? s.charAt(0).toUpperCase()+s.slice(1) : s;
+const shortDay = k => cap(new Intl.DateTimeFormat(loc(), {weekday:"short", day:"numeric", month:"short"}).format(parseKey(k)));
+const weekdayName = n => new Intl.DateTimeFormat(loc(), {weekday:"long"}).format(new Date(2024,0,n)); // 2024-01-01 — понедельник
+const nowClock = () => { const d = new Date(); return pad(d.getHours())+":"+pad(d.getMinutes()); };
+
+function hash(s){ let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+// вымышленные занятые окна, чтобы расписание выглядело живым
+function demoBusy(mid, day){
+  const h = hash(NICHE_ID+"|"+mid+"|"+day);
+  if(h % 10 < 4) return [];
+  const span = Math.max(1, N.close - N.open - 2);
+  return [[(N.open + 1 + (h >>> 4) % span) * 60, 60 + ((h >>> 9) % 2) * 60]];
+}
+const overlap = (a, am, b, bm) => a < b + bm && b < a + am;
+function busyOf(mid, day){
+  return demoBusy(mid, day).concat(S.bookings.filter(b => b.status === "ok" && b.day === day && b.master === mid).map(b => [b.start, svc(b.service).min]));
+}
+function candidates(sid){
+  const s = svc(sid), all = (N.masters || []).filter(m => !s.m || s.m.includes(m.id)).map(m => m.id);
+  return all.length ? all : ["_"];
+}
+const isWorkday = k => !(N.daysOff || []).includes(((parseKey(k).getDay()+6)%7)+1);
+function freeStarts(sid, chosen, day){
+  if(!isWorkday(day)) return [];
+  const s = svc(sid), out = [], list = chosen ? [chosen] : candidates(sid);
+  const now = new Date(), isToday = day === keyOf(today()), minStart = now.getHours()*60 + now.getMinutes() + 30;
+  for(let t = N.open*60; t + s.min <= N.close*60; t += 60){
+    if(isToday && t < minStart) continue;
+    const m = list.find(mid => !busyOf(mid, day).some(([b,bm]) => overlap(t, s.min, b, bm)));
+    if(m) out.push({t, m});
+  }
+  return out;
+}
+function nextDays(n){
+  const out = [];
+  for(let i = 0; i < 21 && out.length < n; i++){
+    const d = today(); d.setDate(d.getDate()+i);
+    const k = keyOf(d);
+    if(freeStarts(S.sel.service, S.sel.master, k).length) out.push(k);
+  }
+  return out;
+}
+
+/* ================= СОСТОЯНИЕ (только в памяти) ================= */
+const S = {tab:"client", msgs:[], expect:null, sel:{}, who:{}, rodo:false, typing:false, input:"",
+  bookings:[], notes:[], last:null, gen:0, dot:{client:false, owner:false}};
+const IN_FRAME = (() => { try{ return window.self !== window.top; }catch(e){ return true; } })();
+
+function push(from, text, buttons){ S.msgs.push({from, text, buttons:buttons || null, time:nowClock()}); if(S.tab !== "client") S.dot.client = true; }
+function later(fn, ms){ const g = S.gen; setTimeout(() => { if(g === S.gen) fn(); }, ms); }
+function say(text, buttons, delay){
+  S.typing = true; render();
+  later(() => { S.typing = false; push("bot", text, buttons); render(); }, delay == null ? 520 : delay);
+}
+function expect(what){ S.expect = what; S.focus = true; }
+function note(kind, rid, q){ S.notes.push({kind, rid, q, time:nowClock()}); if(S.tab !== "owner") S.dot.owner = true; }
+
+const menuBtns = () => [[T("bBook"),"book"],[T("bPrices"),"prices"],[T("bWhere"),"where"],[T("bAsk"),"ask"]];
+const dayBtns = () => nextDays(6).map(k => [shortDay(k), "day:"+k]);
+
+function start(){
+  S.gen++; S.msgs = []; S.sel = {}; S.expect = null; S.typing = false; S.input = "";
+  S.msgs.push({from:"sys", text:T("hint")});
+  push("bot", T("hello", {n:nm(N.name)}));
+  push("bot", T("menu"), menuBtns());
+  S.dot.client = false;
+}
+
+function askDay(text){
+  const d = dayBtns();
+  if(!d.length) return say(T("noDays"), [[T("bAsk"),"ask"],[T("bMenu"),"menu"]]);
+  return say(text || T("chooseDay"), d);
+}
+function confirmMsg(){
+  const s = S.sel, sv = svc(s.service);
+  const lines = [T("check"), N.icon+" "+nm(sv)+" · "+price(sv)];
+  if(s.master) lines.push("👤 "+mname(s.master));
+  else if((N.masters || []).length > 1 && candidates(s.service).length > 1) lines.push(T("anyMaster"));
+  lines.push("📅 "+shortDay(s.day)+", "+hm(s.start), "🙂 "+S.who.name+", "+S.who.phone);
+  return say(lines.join("\n"), [[T("bConfirm"),"confirm"],[T("bChange"),"change"]]);
+}
+
+function act(a, label){
+  if(label) push("me", label);
+  if(a === "menu") return say(T("menu"), menuBtns());
+  if(a === "prices")
+    return say(T("prices")+"\n"+N.services.map(s => "• "+nm(s)+" — "+price(s)+(dur(s) ? " ("+dur(s)+")" : "")).join("\n"), [[T("bBook"),"book"],[T("bMenu"),"menu"]]);
+  if(a === "where"){
+    const off = (N.daysOff || []).length ? T("closedOn", {d:N.daysOff.map(weekdayName).join(", ")}) : "";
+    return say(T("where", {a:nm(N.address), o:hm(N.open*60), c:hm(N.close*60), off}), [[T("bBook"),"book"],[T("bMenu"),"menu"]]);
+  }
+  if(a === "ask"){ expect("question"); return say(T("askQ")); }
+  if(a === "book"){ S.sel = {}; return say(T("chooseSvc"), N.services.map(s => [nm(s)+" · "+price(s), "svc:"+s.id])); }
+  if(a.startsWith("svc:")){
+    S.sel.service = a.slice(4);
+    const c = candidates(S.sel.service);
+    if(c.length > 1) return say(T("chooseMaster"), c.map(id => ["👤 "+mname(id), "m:"+id]).concat([[T("anyMaster"), "m:"]]));
+    S.sel.master = c[0] === "_" ? "" : c[0];
+    return askDay();
+  }
+  if(a.startsWith("m:")){ S.sel.master = a.slice(2); return askDay(); }
+  if(a.startsWith("day:")){
+    const k = a.slice(4); S.sel.day = k;
+    const f = freeStarts(S.sel.service, S.sel.master, k);
+    if(!f.length) return askDay(T("noTime"));
+    return say(T("chooseTime", {d:shortDay(k)}), f.map(x => [hm(x.t), "t:"+x.t]));
+  }
+  if(a.startsWith("t:")){
+    S.sel.start = Number(a.slice(2));
+    if(!S.rodo) return say(T("rodo"), [[T("rodoOk"),"rodo"]]);
+    if(S.who.name && S.who.phone) return confirmMsg();
+    expect("name"); return say(T("askName"));
+  }
+  if(a === "rodo"){
+    S.rodo = true;
+    if(S.who.name && S.who.phone) return confirmMsg();
+    expect("name"); return say(T("askName"));
+  }
+  if(a === "confirm") return book();
+  if(a === "change") return act("book");
+  if(a === "come") return say(T("came"), [[T("bMenu"),"menu"]]);
+  if(a === "move" || a === "cancel"){
+    const r = S.bookings.find(b => b.id === S.last);
+    if(r && r.status === "ok"){ r.status = "cancel"; note(a, r.id); }
+    if(a === "move" && r){ S.sel = {service:r.service, master:r.anyPicked ? "" : (r.master === "_" ? "" : r.master)}; return askDay(T("moved")); }
+    return say(T("cancelled"), [[T("bBook"),"book"],[T("bMenu"),"menu"]]);
+  }
+}
+
+function book(){
+  const s = S.sel;
+  const f = freeStarts(s.service, s.master, s.day).find(x => x.t === s.start);
+  if(!f) return askDay(T("taken"));
+  const b = {id:"b"+Date.now(), service:s.service, master:f.m, anyPicked:!s.master, day:s.day, start:s.start,
+    name:S.who.name, phone:S.who.phone, status:"ok"};
+  S.bookings.unshift(b); S.last = b.id; note("booking", b.id);
+  say(T("booked", {d:shortDay(b.day), t:hm(b.start)}));
+  later(() => {
+    S.msgs.push({from:"sys", text:T("later")});
+    say(T("remind", {t:hm(b.start), s:nm(svc(b.service))}), [[T("bCome"),"come"],[T("bMove"),"move"],[T("bCancel"),"cancel"]], 800);
+  }, 1900);
+}
+
+function send(text){
+  text = (text || "").trim();
+  if(!text || !S.expect) return;
+  const ex = S.expect; S.input = ""; S.expect = null;
+  push("me", text);
+  if(ex === "question"){ note("question", null, text.slice(0,300)); return say(T("askDone"), [[T("bMenu"),"menu"]]); }
+  if(ex === "name"){ S.who.name = text.slice(0,40); expect("phone"); return say(T("askPhone"), [[T("sharePhone"),"share"]]); }
+  if(ex === "phone"){
+    if(text.replace(/\D/g,"").length < 9){ expect("phone"); return say(T("errPhone"), [[T("sharePhone"),"share"]]); }
+    S.who.phone = text.slice(0,25);
+    return confirmMsg();
+  }
+}
+
+function ownerCancel(id){
+  const b = S.bookings.find(x => x.id === id);
+  if(!b || b.status !== "ok") return;
+  b.status = "cancel"; b.byOwner = true;
+  S.notes.push({kind:"ownerCancel", rid:b.id, time:nowClock()});
+  S.gen++; S.typing = false; // остановить незавершённые ответы бота
+  S.sel = {service:b.service, master:b.anyPicked ? "" : (b.master === "_" ? "" : b.master)};
+  S.expect = null;
+  push("bot", T("ownerCancelMsg", {d:shortDay(b.day), t:hm(b.start)}), dayBtns().length ? dayBtns() : [[T("bMenu"),"menu"]]);
+  S.dot.client = true;
+  render();
+}
+
+/* ================= ОТРИСОВКА ================= */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  if(props) for(const [k,v] of Object.entries(props)){
+    if(v == null || v === false) continue;
+    if(k === "class") el.className = v;
+    else if(k === "text") el.textContent = v;
+    else if(k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if(k in el && typeof v !== "string") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for(const c of kids.flat()){ if(c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(c)); }
+  return el;
+}
+const app = document.getElementById("app");
+
+function seg(label, items){
+  return h("div",{class:"seg",role:"group","aria-label":label}, items.map(([text, on, click, dot]) =>
+    h("button",{type:"button","aria-pressed":on ? "true" : "false",onclick:click}, text, dot ? h("span",{class:"dot","aria-hidden":"true"}) : null)));
+}
+
+function chatView(){
+  const lastBtn = (() => { for(let i = S.msgs.length-1; i >= 0; i--) if(S.msgs[i].buttons) return i; return -1; })();
+  const lastIdx = S.msgs.length - 1;
+  const feed = h("div",{class:"feed",role:"log"},
+    S.msgs.map((m, i) => {
+      if(m.from === "sys") return h("div",{class:"sys",text:m.text});
+      const active = m.buttons && i === lastBtn && i === lastIdx && !S.typing;
+      return h("div",{class:"row "+(m.from === "me" ? "me" : "bot")},
+        h("div",{class:"msg"}, h("span",{class:"txt",text:m.text}), h("span",{class:"time",text:m.time+(m.from === "me" ? " ✓✓" : "")})),
+        m.buttons ? h("div",{class:"kb"}, m.buttons.map(([l, a]) => h("button",{type:"button",disabled:!active,text:l,
+          onclick:() => {
+            // «Поделиться номером»: в Telegram кнопка сама отправляет номер — здесь подставляем демо-номер
+            if(a === "share"){ if(S.expect === "phone") send("+48 600 100 200"); return; }
+            act(a, l);
+          }}))) : null);
+    }),
+    S.typing ? h("div",{class:"row bot"}, h("div",{class:"msg typing"}, h("i"), h("i"), h("i"))) : null);
+  const inp = h("input",{id:"tg-in",type:S.expect === "phone" ? "tel" : "text",value:S.input,disabled:!S.expect,
+    placeholder:S.expect ? T("typeHere") : T("waitBtn"),"aria-label":T("typeHere"),autocomplete:"off",
+    oninput:e => { S.input = e.target.value; }, onkeydown:e => { if(e.key === "Enter") send(e.target.value); }});
+  const phone = h("div",{class:"phone"},
+    h("div",{class:"head"},
+      h("div",{class:"ava","aria-hidden":"true",text:N.icon}),
+      h("div",null, h("b",{text:nm(N.name)}), h("small",{text:T("online")})),
+      h("button",{type:"button",class:"restart",title:T("restart"),"aria-label":T("restart"),onclick:() => { start(); render(); },text:"↻"})),
+    feed,
+    h("div",{class:"inbar"}, inp,
+      h("button",{type:"button","aria-label":T("send"),disabled:!S.expect,onclick:() => send(document.getElementById("tg-in").value),text:"➤"})));
+  requestAnimationFrame(() => {
+    feed.scrollTop = feed.scrollHeight;
+    // в iframe не ставим фокус сами: иначе страница сайта может прыгать
+    if(S.focus && S.expect && !IN_FRAME){ const i = document.getElementById("tg-in"); if(i) i.focus({preventScroll:true}); }
+    S.focus = false;
+  });
+  return phone;
+}
+
+function noteText(n){
+  const b = n.rid ? S.bookings.find(x => x.id === n.rid) : null;
+  if(n.kind === "question") return T("newQ")+"\n«"+n.q+"»";
+  if(!b) return "";
+  const when = "📅 "+shortDay(b.day)+", "+hm(b.start);
+  if(n.kind === "booking"){
+    const lines = [T("newBooking"), N.icon+" "+nm(svc(b.service))+" · "+price(svc(b.service))];
+    if(b.master !== "_") lines.push("👤 "+mname(b.master));
+    lines.push(when, "🙂 "+b.name+", "+b.phone);
+    return lines.join("\n");
+  }
+  const title = n.kind === "move" ? T("moveN") : n.kind === "ownerCancel" ? T("ownerCancelN") : T("cancelN");
+  return title+"\n"+when+" · "+b.name;
+}
+
+function ownerView(){
+  const notes = h("div",{class:"feed",role:"log"},
+    S.notes.length ? S.notes.map(n => h("div",{class:"row bot"},
+      h("div",{class:"msg"}, h("span",{class:"txt",text:noteText(n)}), h("span",{class:"time",text:n.time}))))
+    : h("div",{class:"sys",text:T("noNotes")}));
+  requestAnimationFrame(() => { notes.scrollTop = notes.scrollHeight; });
+  const tg = h("div",{class:"phone"},
+    h("div",{class:"head"}, h("div",{class:"ava","aria-hidden":"true",text:"🤖"}),
+      h("div",null, h("b",{text:T("ownerChat")}), h("small",{text:T("ownerSub")}))),
+    notes);
+  const active = S.bookings.filter(b => b.status === "ok").length;
+  const list = h("div",{class:"card"},
+    h("div",{class:"card-h"}, h("b",{text:T("list")}), h("span",{class:"count",text:String(active)})),
+    h("div",{class:"list"},
+      S.bookings.length ? S.bookings.map(b => {
+        const s = svc(b.service), ok = b.status === "ok";
+        return h("div",{class:"bk"+(ok ? "" : " cancelled")},
+          h("div",{class:"bk-h"}, h("b",{text:N.icon+" "+nm(s)}), h("span",{class:"st "+(ok ? "ok" : "x"),text:ok ? T("stOk") : T("stCancel")})),
+          h("div",{class:"m",text:"📅 "+shortDay(b.day)+", "+hm(b.start)+(b.master !== "_" ? " · 👤 "+mname(b.master) : "")}),
+          h("div",{text:"🙂 "+b.name+", "+b.phone}),
+          ok ? h("div",{class:"bk-a"}, h("button",{type:"button",class:"btn-x",onclick:() => ownerCancel(b.id),text:T("ownerCancel")})) : null);
+      }) : h("p",{class:"empty",text:T("empty")})));
+  return h("div",{class:"owner"}, tg, list);
+}
+
+function render(){
+  document.documentElement.lang = lang;
+  document.title = nm(N.name)+" — "+T("demo");
+  if(S.tab === "client") S.dot.client = false; else S.dot.owner = false;
+  const ctaHref = "https://t.me/"+CONTACT_TG+"?text="+encodeURIComponent(T("ctaMsg", {n:nm(N.name)}));
+  app.replaceChildren(
+    h("div",{class:"bar"},
+      h("div",{class:"title"}, h("span",{"aria-hidden":"true",text:N.icon}), h("span",{class:"nm",text:nm(N.name)}), h("span",{class:"pill",text:T("demo")})),
+      h("div",{class:"ctrls"},
+        seg(T("lang"), [["RU", lang === "ru", () => setLang("ru")], ["UA", lang === "uk", () => setLang("uk")]]),
+        seg(T("mode"), [[T("tabClient"), S.tab === "client", () => { S.tab = "client"; render(); }, S.dot.client],
+                        [T("tabOwner"), S.tab === "owner", () => { S.tab = "owner"; render(); }, S.dot.owner]]))),
+    h("div",{class:"stage"}, S.tab === "client" ? chatView() : ownerView()),
+    h("div",{class:"cta"}, h("a",{href:ctaHref,target:"_blank",rel:"noopener",text:T("cta")+" →"})));
+}
+function setLang(l){ if(l === lang) return; lang = l; start(); render(); }
+
+start();
+render();
+})();
+</script>
+</body>
+</html>

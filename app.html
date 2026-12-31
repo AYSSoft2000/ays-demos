@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо приложений AYS Soft</title>
+<style>
+:root{--accent:#1747C9;--ink:#13202A;--muted:#64748B;--line:#DCE3EA;--surface:#FFFFFF;--soft:#F1F5F9;--bg:#F6F8FA;--ok:#15803D;--danger:#B91C1C;--warn:#B45309}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100vh;min-height:540px;max-width:940px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;min-width:0}
+.title .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;font-weight:700;letter-spacing:.03em;background:var(--accent);color:#fff;border-radius:999px;padding:2px 8px;text-transform:uppercase}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.stage{flex:1;min-height:0;display:flex;justify-content:center}
+.device{position:relative;width:min(410px,100%);height:100%;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--bg);box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent);color:#fff;flex:none;min-height:54px}
+.top b{font-size:16.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ib{border:0;background:rgba(255,255,255,.18);color:#fff;min-width:34px;height:34px;border-radius:10px;font-size:16px;padding:0 9px;font-weight:600}
+.body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;background:var(--surface);border-top:1px solid var(--line);flex:none}
+.tabs button{flex:1;border:0;background:none;padding:7px 2px 8px;font-size:11.5px;font-weight:600;color:var(--muted);display:grid;justify-items:center;gap:1px}
+.tabs button span{font-size:19px;line-height:1.2}
+.tabs button[aria-pressed="true"]{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
+.card.tap{cursor:pointer;text-align:left;width:100%}
+.card.tap:hover{border-color:var(--accent)}
+.h2{font-weight:700;font-size:16px;margin:0}
+.sub{color:var(--muted);font-size:13.5px;margin:0}
+.row{display:flex;align-items:center;gap:8px}
+.row.sp{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.in{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
+textarea.in{resize:vertical;min-height:60px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin:2px 0 -2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 14px;font-weight:700;background:var(--accent);color:#fff}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--soft)}
+.chk:last-child{border-bottom:0}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;color:#fff;font-size:14px;font-weight:800;padding:0}
+.box.on{background:var(--ok);border-color:var(--ok)}
+.done-t{text-decoration:line-through;color:var(--muted)}
+.prog{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.badge.ok{background:#DCFCE7;color:var(--ok)}
+.badge.hot{background:#FEF3C7;color:var(--warn)}
+.badge.ac{background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent)}
+.big{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.plus{color:var(--ok);font-weight:700}
+.minus{color:var(--danger);font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:14px}
+.fab{position:absolute;right:16px;bottom:72px;width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:26px;box-shadow:0 10px 20px -8px rgba(0,0,0,.5)}
+.dots{display:flex;gap:5px}
+.dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:11px;font-weight:700;color:var(--muted);padding:0}
+.dots button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.dots button.today{outline:2px solid var(--accent);outline-offset:1px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs i{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff}
+.note{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 10px}
+.loader{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--surface);width:100%;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;display:grid;gap:10px}
+.paper{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px;display:grid;gap:6px}
+.paper table{width:100%;border-collapse:collapse}
+.paper th,.paper td{text-align:left;padding:5px 4px;border-bottom:1px solid #E5E7EB;vertical-align:top}
+.paper td.r,.paper th.r{text-align:right;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:600;max-width:calc(100% - 32px);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+.toast.show{opacity:1}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all;color:var(--muted)}
+.cta{display:flex;justify-content:center;flex:none}
+.cta a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--accent);color:#fff;font-weight:700;border-radius:14px;padding:11px 20px;box-shadow:0 10px 22px -12px var(--accent);text-align:center}
+.cta a:hover{filter:brightness(1.08)}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+/* ================= НАСТРОЙКИ ================= */
+const CONTACT_TG = "AutomationPythonDeveloper";
+const CUR = "zł";
+const AYSLIFE_APK = "https://github.com/AYSSoft2000/AYSLife-releases/releases/latest/download/AYSLife.apk";
+
+const P = new URLSearchParams(location.search);
+let lang = P.get("lang") === "uk" || P.get("lang") === "ua" ? "uk" : "ru";
+const L = (ru, uk) => lang === "uk" ? uk : ru;
+const tx = v => (v && typeof v === "object") ? (v[lang] || v.ru) : (v == null ? "" : String(v));
+const loc = () => lang === "uk" ? "uk-UA" : "ru-RU";
+const money = n => new Intl.NumberFormat(loc(), {maximumFractionDigits:2}).format(n) + " " + CUR;
+
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  if(props) for(const [k,v] of Object.entries(props)){
+    if(v == null || v === false) continue;
+    if(k === "class") el.className = v;
+    else if(k === "text") el.textContent = v;
+    else if(k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if(k in el && typeof v !== "string") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for(const c of kids.flat()){ if(c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(c)); }
+  return el;
+}
+let toastEl = null;
+function toast(msg){
+  if(!toastEl) return;
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+}
+let uid = 1; const id = () => "x" + (uid++);
+let gen = 0; // сбрасывает отложенные действия при «начать заново»
+function later(fn, ms){ const g = gen; setTimeout(() => { if(g === gen) fn(); }, ms); }
+const chip = (text, on, click) => h("button",{type:"button",class:"chip","aria-pressed":on ? "true" : "false",onclick:click,text});
+const field = (label, input) => [h("div",{class:"lbl",text:label}), input];
+const keep = (obj, key) => e => { obj[key] = e.target.value; }; // ввод без перерисовки
+const pad = n => String(n).padStart(2,"0");
+
+/* =========================================================
+   AYS LIFE
+   ========================================================= */
+const AYSLIFE = {
+  icon:"🌳", accent:"#2E7D4F", name:{ru:"AYS Life",uk:"AYS Life"},
+  cta:() => ({href:AYSLIFE_APK, text:L("Скачать AYS Life для Android","Завантажити AYS Life для Android")}),
+  init(){
+    return {tab:"path", goalInput:"", ai:false,
+      goals:[{id:id(), open:true, title:{ru:"Выучить польский до B2",uk:"Вивчити польську до B2"}, steps:[
+        {t:{ru:"Сдать пробный тест на уровень",uk:"Скласти пробний тест на рівень"}, done:true},
+        {t:{ru:"30 минут в день: слова и грамматика",uk:"30 хвилин на день: слова і граматика"}, done:true},
+        {t:{ru:"Разговорный клуб раз в неделю",uk:"Розмовний клуб раз на тиждень"}, done:false},
+        {t:{ru:"Записаться на экзамен B2",uk:"Записатися на іспит B2"}, done:false}]}],
+      habits:[{id:id(), t:{ru:"Вода 2 литра",uk:"Вода 2 літри"}, days:[1,1,0,1,1,0,0]},
+              {id:id(), t:{ru:"Зарядка 10 минут",uk:"Зарядка 10 хвилин"}, days:[1,0,1,1,0,0,0]}],
+      habitInput:"",
+      shop:[{id:id(), t:{ru:"Молоко",uk:"Молоко"}, done:false},{id:id(), t:{ru:"Хлеб",uk:"Хліб"}, done:true},{id:id(), t:{ru:"Яблоки, 1 кг",uk:"Яблука, 1 кг"}, done:false}],
+      shopInput:"",
+      money:[{id:id(), sum:5200, cat:"salary"},{id:id(), sum:-1800, cat:"home"},{id:id(), sum:-420, cat:"food"},{id:id(), sum:-150, cat:"car"}],
+      mSum:"", mType:"-", mCat:"food"};
+  },
+  title(A){ return {path:L("Путь — мои цели","Шлях — мої цілі"), habits:L("Привычки","Звички"), shop:L("Покупки","Покупки"), money:L("Финансы","Фінанси")}[A.tab]; },
+  tabs:[["path","🧭",()=>L("Путь","Шлях")],["habits","✅",()=>L("Привычки","Звички")],["shop","🛒",()=>L("Покупки","Покупки")],["money","💰",()=>L("Финансы","Фінанси")]],
+  view(A, R){
+    if(A.tab === "path") return this.path(A, R);
+    if(A.tab === "habits") return this.habits(A, R);
+    if(A.tab === "shop") return this.shop(A, R);
+    return this.money(A, R);
+  },
+  path(A, R){
+    const genSteps = () => [
+      {t:{ru:"Сформулировать результат и срок",uk:"Сформулювати результат і термін"}},
+      {t:{ru:"Разбить путь на этапы по месяцам",uk:"Розбити шлях на етапи по місяцях"}},
+      {t:{ru:"Выделить 30 минут в день под первый этап",uk:"Виділити 30 хвилин на день під перший етап"}},
+      {t:{ru:"Раз в неделю проверять прогресс",uk:"Раз на тиждень перевіряти прогрес"}}];
+    const add = useAi => {
+      const t = A.goalInput.trim(); if(!t) return toast(L("Напишите цель","Напишіть ціль"));
+      const g = {id:id(), open:true, title:t, steps:[]};
+      A.goals.unshift(g); A.goalInput = "";
+      if(useAi){ A.ai = g.id; R(); later(() => { g.steps = genSteps().map(s => ({t:s.t, done:false})); A.ai = false; R(); }, 1400); }
+      else R();
+    };
+    const out = [
+      h("div",{class:"card"},
+        h("p",{class:"h2",text:L("Новая цель","Нова ціль")}),
+        h("input",{class:"in",placeholder:L("Например: открыть своё дело","Наприклад: відкрити свою справу"),value:A.goalInput,oninput:keep(A,"goalInput"),onkeydown:e=>{ if(e.key==="Enter") add(true); }}),
+        h("div",{class:"row"},
+          h("button",{type:"button",class:"btn grow",onclick:()=>add(true),text:L("🤖 Разложить с ИИ","🤖 Розкласти з ШІ")}),
+          h("button",{type:"button",class:"btn ghost",onclick:()=>add(false),text:L("Добавить","Додати")})),
+        h("p",{class:"sub",text:L("ИИ разбивает цель на шаги. В приложении — по вашему ключу Gemini.","ШІ розбиває ціль на кроки. У застосунку — за вашим ключем Gemini.")}))];
+    A.goals.forEach(g => {
+      const done = g.steps.filter(s => s.done).length, pct = g.steps.length ? Math.round(done / g.steps.length * 100) : 0;
+      out.push(h("div",{class:"card"},
+        h("div",{class:"row sp"}, h("b",{class:"grow",text:"🎯 "+tx(g.title)}), h("span",{class:"badge ac",text:pct+"%"})),
+        h("div",{class:"prog"}, h("i",{style:"width:"+pct+"%"})),
+        A.ai === g.id ? h("div",{class:"loader"}, h("span",{class:"spin"}), L("ИИ раскладывает цель на шаги…","ШІ розкладає ціль на кроки…")) :
+        g.steps.length ? h("div",null, g.steps.map(s => h("div",{class:"chk"},
+          h("button",{type:"button",class:"box"+(s.done?" on":""),"aria-label":tx(s.t),onclick:()=>{ s.done = !s.done; R(); },text:s.done?"✓":""}),
+          h("span",{class:s.done?"done-t":"",text:tx(s.t)})))) :
+        h("p",{class:"sub",text:L("Шагов пока нет.","Кроків поки немає.")})));
+    });
+    return out;
+  },
+  habits(A, R){
+    const wd = Array.from({length:7}, (_,i) => new Intl.DateTimeFormat(loc(), {weekday:"short"}).format(new Date(2024,0,1+i)).slice(0,2));
+    const ti = (new Date().getDay() + 6) % 7;
+    const add = () => { const t = A.habitInput.trim(); if(!t) return; A.habits.push({id:id(), t, days:[0,0,0,0,0,0,0]}); A.habitInput = ""; R(); };
+    const total = A.habits.reduce((s, x) => s + x.days.filter(Boolean).length, 0);
+    return [
+      h("div",{class:"card"}, h("p",{class:"sub",text:L("Отмечено за неделю","Відмічено за тиждень")}), h("div",{class:"big",text:String(total)}),
+        h("p",{class:"sub",text:L("Нажмите на день, чтобы отметить выполнение.","Натисніть на день, щоб відмітити виконання.")})),
+      ...A.habits.map(x => h("div",{class:"card"},
+        h("b",{text:tx(x.t)}),
+        h("div",{class:"dots"}, x.days.map((v,i) => h("button",{type:"button",class:(v?"on":"")+(i===ti?" today":""),"aria-pressed":v?"true":"false",
+          onclick:()=>{ x.days[i] = v ? 0 : 1; R(); },text:wd[i]}))))),
+      h("div",{class:"card"},
+        h("div",{class:"row"}, h("input",{class:"in",placeholder:L("Новая привычка","Нова звичка"),value:A.habitInput,oninput:keep(A,"habitInput"),onkeydown:e=>{ if(e.key==="Enter") add(); }}),
+          h("button",{type:"button",class:"btn",onclick:add,text:"+"})))];
+  },
+  shop(A, R){
+    const add = () => { const t = A.shopInput.trim(); if(!t) return; A.shop.unshift({id:id(), t, done:false}); A.shopInput = ""; R(); };
+    const left = A.shop.filter(x => !x.done).length;
+    return [
+      h("div",{class:"card"},
+        h("div",{class:"row"}, h("input",{class:"in",placeholder:L("Что купить?","Що купити?"),value:A.shopInput,oninput:keep(A,"shopInput"),onkeydown:e=>{ if(e.key==="Enter") add(); }}),
+          h("button",{type:"button",class:"btn",onclick:add,text:"+"}))),
+      h("div",{class:"card"},
+        h("div",{class:"row sp"}, h("b",{text:L("Список","Список")}), h("span",{class:"badge",text:L("осталось ","залишилось ")+left})),
+        A.shop.length ? h("div",null, A.shop.map(x => h("div",{class:"chk"},
+          h("button",{type:"button",class:"box"+(x.done?" on":""),"aria-label":tx(x.t),onclick:()=>{ x.done = !x.done; R(); },text:x.done?"✓":""}),
+          h("span",{class:"grow "+(x.done?"done-t":""),text:tx(x.t)})))) : h("p",{class:"empty",text:L("Список пуст","Список порожній")}),
+        A.shop.some(x => x.done) ? h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ A.shop = A.shop.filter(x => !x.done); R(); },text:L("Убрать купленное","Прибрати куплене")}) : null)];
+  },
+  money(A, R){
+    const CATS = {food:["🍎",L("Еда","Їжа")], home:["🏠",L("Жильё","Житло")], car:["🚗",L("Авто","Авто")], fun:["🎉",L("Отдых","Відпочинок")], salary:["💼",L("Зарплата","Зарплата")], other:["📦",L("Другое","Інше")]};
+    const bal = A.money.reduce((s, x) => s + x.sum, 0);
+    const add = () => {
+      const n = parseFloat(String(A.mSum).replace(",", "."));
+      if(!(n > 0)) return toast(L("Введите сумму","Введіть суму"));
+      A.money.unshift({id:id(), sum:A.mType === "-" ? -n : n, cat:A.mType === "+" ? "salary" : A.mCat}); A.mSum = ""; R();
+    };
+    return [
+      h("div",{class:"card"}, h("p",{class:"sub",text:L("Баланс","Баланс")}), h("div",{class:"big",text:money(bal)})),
+      h("div",{class:"card"},
+        h("div",{class:"chips"}, chip(L("− Расход","− Витрата"), A.mType==="-", ()=>{ A.mType="-"; R(); }), chip(L("+ Доход","+ Дохід"), A.mType==="+", ()=>{ A.mType="+"; R(); })),
+        A.mType === "-" ? h("div",{class:"chips"}, ["food","home","car","fun","other"].map(c => chip(CATS[c][0]+" "+CATS[c][1], A.mCat===c, ()=>{ A.mCat=c; R(); }))) : null,
+        h("div",{class:"row"}, h("input",{class:"in",type:"number",inputmode:"decimal",placeholder:L("Сумма, ","Сума, ")+CUR,value:A.mSum,oninput:keep(A,"mSum"),onkeydown:e=>{ if(e.key==="Enter") add(); }}),
+          h("button",{type:"button",class:"btn",onclick:add,text:L("Добавить","Додати")}))),
+      h("div",{class:"card"}, A.money.map(x => h("div",{class:"chk"},
+        h("span",{text:CATS[x.cat][0]}), h("span",{class:"grow",text:CATS[x.cat][1]}),
+        h("span",{class:x.sum<0?"minus":"plus",text:(x.sum<0?"− ":"+ ")+money(Math.abs(x.sum))}))))];
+  }
+};
+
+/* =========================================================
+   AYS ЗАМЕР
+   ========================================================= */
+const ZAMER = {
+  icon:"📐", accent:"#B45309", name:{ru:"AYS Замер",uk:"AYS Замір"},
+  cta:() => ({href:tgLink(L("AYS Замер","AYS Замір")), text:L("Хочу такое приложение","Хочу такий застосунок")}),
+  TYPES:{win:["🪟",{ru:"Окно",uk:"Вікно"},"m2"], door:["🚪",{ru:"Дверь",uk:"Двері"},"pcs"], rail:["🛡️",{ru:"Перила",uk:"Поручні"},"m"], lock:["🔐",{ru:"Замок",uk:"Замок"},"pcs"], own:["✏️",{ru:"Свой вариант",uk:"Свій варіант"},"pcs"]},
+  init(){
+    return {screen:"list", cur:null, form:null, modal:null,
+      prices:{win:450, door:1200, rail:350, lock:250, own:200},
+      objects:[{id:id(), client:{ru:"Ковальский",uk:"Ковальський"}, addr:{ru:"ул. Липовая, 4",uk:"вул. Липова, 4"}, items:[
+        {id:id(), type:"win", w:1200, hgt:1400, qty:2, note:{ru:"Кухня, с проветриванием",uk:"Кухня, з провітрюванням"}, photos:3},
+        {id:id(), type:"door", w:900, hgt:2050, qty:1, note:{ru:"Входная, замок справа",uk:"Вхідні, замок праворуч"}, photos:2}]}],
+      newObj:{client:"", addr:""}};
+  },
+  title(A){ if(A.screen === "obj") return tx(A.cur.client); if(A.screen === "item") return L("Новый замер","Новий замір"); if(A.screen === "prices") return L("Мои цены","Мої ціни"); return L("Объекты","Об’єкти"); },
+  topBtn(A, R){
+    if(A.screen === "list") return h("button",{type:"button",class:"ib",title:L("Цены","Ціни"),onclick:()=>{ A.screen="prices"; R(); },text:"⚙️"});
+    return h("button",{type:"button",class:"ib",onclick:()=>{ A.screen = A.screen === "item" ? "obj" : "list"; R(); },text:"‹ "+L("Назад","Назад")});
+  },
+  area(it){ return it.w * it.hgt / 1e6; },
+  lineSum(A, it){ const u = this.TYPES[it.type][2]; const base = u === "m2" ? this.area(it) * A.prices[it.type] : u === "m" ? (it.w/1000) * A.prices[it.type] : A.prices[it.type]; return Math.round(base * it.qty); },
+  sizeText(it){ const u = this.TYPES[it.type][2]; return u === "m" ? (it.w/1000).toLocaleString(loc())+" "+L("м","м") : it.w+" × "+it.hgt+" "+L("мм","мм"); },
+  drawing(it){
+    const u = this.TYPES[it.type][2];
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox","0 0 120 90"); svg.setAttribute("width","84"); svg.setAttribute("height","63");
+    const add = (t, a) => { const e = document.createElementNS(ns, t); for(const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    if(u === "m"){ add("line",{x1:8,y1:70,x2:112,y2:70,stroke:"#B45309","stroke-width":4}); for(let x=14;x<=106;x+=13) add("line",{x1:x,y1:30,x2:x,y2:70,stroke:"#B45309","stroke-width":2}); add("line",{x1:8,y1:30,x2:112,y2:30,stroke:"#B45309","stroke-width":5}); }
+    else {
+      const r = Math.min(100/it.w, 74/it.hgt) || .05, w = Math.max(24, it.w*r), hh = Math.max(24, it.hgt*r), x = (120-w)/2, y = (84-hh)/2;
+      add("rect",{x,y,width:w,height:hh,fill:"#FFF7ED",stroke:"#B45309","stroke-width":2.5,rx:2});
+      if(it.type === "win") add("line",{x1:x+w/2,y1:y,x2:x+w/2,y2:y+hh,stroke:"#B45309","stroke-width":2});
+      if(it.type === "door" || it.type === "lock") add("circle",{cx:x+w-7,cy:y+hh/2,r:3,fill:"#B45309"});
+    }
+    return svg;
+  },
+  view(A, R){
+    if(A.screen === "prices") return this.pricesView(A, R);
+    if(A.screen === "item") return this.itemView(A, R);
+    if(A.screen === "obj") return this.objView(A, R);
+    const addObj = () => {
+      if(A.objects.length >= 2) return toast(L("В бесплатной версии — 2 активных объекта. В Pro — без ограничений.","У безкоштовній версії — 2 активні об’єкти. У Pro — без обмежень."));
+      const c = A.newObj.client.trim(); if(!c) return toast(L("Укажите клиента","Вкажіть клієнта"));
+      const o = {id:id(), client:c, addr:A.newObj.addr.trim(), items:[]}; A.objects.unshift(o); A.newObj = {client:"", addr:""}; A.cur = o; A.screen = "obj"; R();
+    };
+    return [
+      ...A.objects.map(o => h("button",{type:"button",class:"card tap",onclick:()=>{ A.cur = o; A.screen = "obj"; R(); }},
+        h("div",{class:"row sp"}, h("b",{text:"📍 "+tx(o.client)}), h("span",{class:"badge ac",text:o.items.length+" "+L("поз.","поз.")})),
+        h("span",{class:"sub",text:tx(o.addr) || "—"}),
+        h("span",{class:"sub",text:L("Сумма: ","Сума: ")+money(o.items.reduce((s, it) => s + this.lineSum(A, it), 0))}))),
+      h("div",{class:"card"},
+        h("p",{class:"h2",text:L("Новый объект","Новий об’єкт")}),
+        h("input",{class:"in",placeholder:L("Клиент","Клієнт"),value:A.newObj.client,oninput:keep(A.newObj,"client")}),
+        h("input",{class:"in",placeholder:L("Адрес","Адреса"),value:A.newObj.addr,oninput:keep(A.newObj,"addr")}),
+        h("button",{type:"button",class:"btn full",onclick:addObj,text:L("Создать объект","Створити об’єкт")}),
+        h("p",{class:"sub",text:L("Бесплатно — 2 активных объекта, в Pro — без ограничений.","Безкоштовно — 2 активні об’єкти, у Pro — без обмежень.")}))];
+  },
+  objView(A, R){
+    const o = A.cur, total = o.items.reduce((s, it) => s + this.lineSum(A, it), 0);
+    return [
+      h("div",{class:"card"}, h("span",{class:"sub",text:"📍 "+(tx(o.addr) || "—")}), h("div",{class:"row sp"}, h("span",{class:"sub",text:L("Итого по смете","Разом за кошторисом")}), h("b",{text:money(total)}))),
+      ...(o.items.length ? o.items.map(it => { const T = this.TYPES[it.type]; return h("div",{class:"card"},
+        h("div",{class:"row"}, this.drawing(it),
+          h("div",{class:"grow"}, h("b",{text:T[0]+" "+(it.type === "own" ? tx(it.custom) : tx(T[1]))+" × "+it.qty}),
+            h("div",{class:"sub",text:this.sizeText(it)}), tx(it.note) ? h("div",{class:"sub",text:tx(it.note)}) : null,
+            h("div",{class:"sub",text:"📷 "+it.photos+" · "+money(this.lineSum(A, it))})))); }) :
+        [h("p",{class:"empty",text:L("Замеров пока нет — добавьте первый.","Замірів поки немає — додайте перший.")})]),
+      h("div",{class:"row"},
+        h("button",{type:"button",class:"btn grow",onclick:()=>{ A.form = {type:"win", w:"1200", hgt:"1400", qty:"1", note:"", custom:"", photos:0}; A.screen = "item"; R(); },text:L("+ Замер","+ Замір")}),
+        h("button",{type:"button",class:"btn ghost grow",disabled:!o.items.length,onclick:()=>{ A.modal = "pdf"; R(); },text:L("📄 Предложение PDF","📄 Пропозиція PDF")}))];
+  },
+  itemView(A, R){
+    const f = A.form, u = this.TYPES[f.type][2];
+    const save = () => {
+      const w = parseInt(f.w, 10), hg = parseInt(f.hgt, 10), q = Math.max(1, parseInt(f.qty, 10) || 1);
+      if(u === "m" ? !(w > 0) : !(w > 0 && hg > 0)) return toast(L("Укажите размеры","Вкажіть розміри"));
+      if(f.type === "own" && !f.custom.trim()) return toast(L("Опишите, что делаем","Опишіть, що робимо"));
+      A.cur.items.push({id:id(), type:f.type, w, hgt:hg || 0, qty:q, note:f.note.trim(), custom:f.custom.trim(), photos:f.photos});
+      A.screen = "obj"; R(); toast(L("Замер сохранён","Замір збережено"));
+    };
+    const colors = ["#F59E0B","#0EA5E9","#10B981","#8B5CF6","#EF4444","#64748B"];
+    return [h("div",{class:"card"},
+      ...field(L("Что меряем","Що міряємо"), h("div",{class:"chips"}, Object.keys(this.TYPES).map(k => chip(this.TYPES[k][0]+" "+tx(this.TYPES[k][1]), f.type===k, ()=>{ f.type = k; if(k === "rail"){ f.w = "3000"; } R(); })))),
+      f.type === "own" ? field(L("Свой вариант","Свій варіант"), h("input",{class:"in",placeholder:L("Например: замена дверного замка","Наприклад: заміна дверного замка"),value:f.custom,oninput:keep(f,"custom")})) : null,
+      ...field(u === "m" ? L("Длина, мм","Довжина, мм") : L("Ширина, мм","Ширина, мм"), h("input",{class:"in",type:"number",inputmode:"numeric",value:f.w,oninput:keep(f,"w")})),
+      u === "m" ? null : field(L("Высота, мм","Висота, мм"), h("input",{class:"in",type:"number",inputmode:"numeric",value:f.hgt,oninput:keep(f,"hgt")})),
+      ...field(L("Количество","Кількість"), h("input",{class:"in",type:"number",inputmode:"numeric",value:f.qty,oninput:keep(f,"qty")})),
+      ...field(L("Заметка","Нотатка"), h("textarea",{class:"in",rows:"2",placeholder:L("Особенности, пожелания клиента","Особливості, побажання клієнта"),oninput:keep(f,"note")}, f.note)),
+      ...field(L("Фото — без ограничений","Фото — без обмежень"), h("div",{class:"thumbs"},
+        Array.from({length:f.photos}, (_, i) => h("i",{style:"background:"+colors[i % colors.length],text:"📷"})),
+        h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ f.photos++; R(); },text:L("+ Фото","+ Фото")}))),
+      h("button",{type:"button",class:"btn full",onclick:save,text:L("Сохранить замер","Зберегти замір")}))];
+  },
+  pricesView(A, R){
+    const unit = u => u === "m2" ? L("за м²","за м²") : u === "m" ? L("за пог. м","за пог. м") : L("за шт.","за шт.");
+    return [h("div",{class:"card"},
+      h("p",{class:"sub",text:L("Цены мастера. Из них приложение само считает предложение клиенту.","Ціни майстра. З них застосунок сам рахує пропозицію клієнту.")}),
+      ...Object.keys(this.TYPES).map(k => h("div",{class:"chk"},
+        h("span",{class:"grow",text:this.TYPES[k][0]+" "+tx(this.TYPES[k][1])+" · "+unit(this.TYPES[k][2])}),
+        h("input",{class:"in",style:"width:96px",type:"number",inputmode:"numeric",value:String(A.prices[k]),oninput:e=>{ A.prices[k] = Math.max(0, parseFloat(e.target.value) || 0); }}))))];
+  },
+  modal(A, R){
+    if(A.modal !== "pdf") return null;
+    const o = A.cur, total = o.items.reduce((s, it) => s + this.lineSum(A, it), 0);
+    const d = new Intl.DateTimeFormat(loc(), {day:"numeric", month:"long", year:"numeric"}).format(new Date());
+    return h("div",{class:"modal",onclick:e=>{ if(e.target.classList.contains("modal")){ A.modal = null; R(); } }},
+      h("div",{class:"sheet"},
+        h("div",{class:"paper"},
+          h("div",{class:"row sp"}, h("b",{text:L("Коммерческое предложение","Комерційна пропозиція")}), h("span",{class:"sub",text:d})),
+          h("div",{text:L("Клиент: ","Клієнт: ")+tx(o.client)+(tx(o.addr) ? ", "+tx(o.addr) : "")}),
+          h("table",null,
+            h("tr",null, h("th",{text:L("Позиция","Позиція")}), h("th",{text:L("Размер","Розмір")}), h("th",{class:"r",text:L("Сумма","Сума")})),
+            o.items.map(it => h("tr",null, h("td",{text:(it.type === "own" ? tx(it.custom) : tx(this.TYPES[it.type][1]))+" × "+it.qty}), h("td",{text:this.sizeText(it)}), h("td",{class:"r",text:money(this.lineSum(A, it))}))),
+            h("tr",null, h("th",{text:L("Итого","Разом")}), h("th"), h("th",{class:"r",text:money(total)}))),
+          h("span",{class:"sub",text:L("Фото и чертежи прикладываются к PDF.","Фото і креслення додаються до PDF.")})),
+        h("div",{class:"row"},
+          h("button",{type:"button",class:"btn grow",onclick:()=>toast(L("В приложении PDF уходит клиенту в Telegram, WhatsApp или почту","У застосунку PDF іде клієнту в Telegram, WhatsApp або пошту")),text:L("Отправить клиенту","Надіслати клієнту")}),
+          h("button",{type:"button",class:"btn ghost",onclick:()=>{ A.modal = null; R(); },text:L("Закрыть","Закрити")}))));
+  }
+};
+
+/* =========================================================
+   JOBRADAR
+   ========================================================= */
+const JOBS = [
+  {id:"j1", remote:true, src:"Djinni", co:"SoftLine", title:{ru:"Python-разработчик (автоматизация)",uk:"Python-розробник (автоматизація)"}, pay:"$1800–2500", m:91, why:{ru:"Python, боты, автоматизация — как в резюме",uk:"Python, боти, автоматизація — як у резюме"}, kw:"python"},
+  {id:"j2", remote:true, src:"Pracuj.pl", co:"DataFlow sp. z o.o.", title:{ru:"Junior Python Developer",uk:"Junior Python Developer"}, pay:"8 000–11 000 zł", m:84, why:{ru:"Python, SQL; польский B1 подходит",uk:"Python, SQL; польська B1 підходить"}, kw:"python"},
+  {id:"j3", remote:true, src:"Djinni", co:"BotFactory", title:{ru:"Разработчик Telegram-ботов",uk:"Розробник Telegram-ботів"}, pay:"$1200–1600", m:88, why:{ru:"aiogram, SQLite — есть опыт",uk:"aiogram, SQLite — є досвід"}, kw:"python"},
+  {id:"j4", remote:false, src:"OLX", co:"Pizza Express", title:{ru:"Курьер на своём авто",uk:"Кур’єр на власному авто"}, pay:"35 zł/h", m:77, why:{ru:"Права B, опыт курьером",uk:"Права B, досвід кур’єром"}, kw:"kurier"},
+  {id:"j5", remote:false, src:"OLX", co:"TransPol", title:{ru:"Водитель категории C",uk:"Водій категорії C"}, pay:"7 500 zł", m:72, why:{ru:"Категория C, нужен код 95",uk:"Категорія C, потрібен код 95"}, kw:"kierowca"},
+  {id:"j6", remote:false, src:"Pracuj.pl", co:"BudMax", title:{ru:"Бригадир на стройку",uk:"Бригадир на будову"}, pay:"9 000 zł", m:80, why:{ru:"Опыт бригадира, команда до 9 человек",uk:"Досвід бригадира, команда до 9 осіб"}, kw:"budowa"}];
+const FH = [
+  {id:"f1", t:{ru:"Telegram-бот для записи в барбершоп",uk:"Telegram-бот для запису в барбершоп"}, budget:"6 000 ₴", ago:12, n:4},
+  {id:"f2", t:{ru:"Парсер цен с 3 сайтов в Google Таблицу",uk:"Парсер цін з 3 сайтів у Google Таблицю"}, budget:"3 500 ₴", ago:47, n:9},
+  {id:"f3", t:{ru:"Автоматизация заявок из формы в CRM",uk:"Автоматизація заявок з форми в CRM"}, budget:"$150", ago:95, n:6}];
+const JOBRADAR = {
+  icon:"📡", accent:"#0F766E", name:{ru:"JobRadar",uk:"JobRadar"},
+  cta:() => ({href:tgLink("JobRadar"), text:L("Хочу такое приложение","Хочу такий застосунок")}),
+  init(){ return {tab:"search", q:"Python", city:L("Варшава","Варшава"), remote:true, local:true, src:{OLX:true,"Pracuj.pl":true,Djinni:true}, state:"idle", progress:0, black:["SpamJobs Ltd"], fhTg:true, seen:{}}; },
+  title(A){ return {search:L("Поиск работы","Пошук роботи"), fh:"Freelancehunt", black:L("Чёрный список","Чорний список")}[A.tab]; },
+  tabs:[["search","🔍",()=>L("Вакансии","Вакансії")],["fh","💼",()=>"Freelance"],["black","🚫",()=>L("Чёрный список","Чорний список")]],
+  view(A, R){
+    if(A.tab === "fh") return this.fh(A, R);
+    if(A.tab === "black") return this.blackView(A, R);
+    const srcs = Object.keys(A.src);
+    const run = () => {
+      if(!A.remote && !A.local) return toast(L("Выберите: удалённо или в городе","Оберіть: віддалено чи в місті"));
+      if(!srcs.some(s => A.src[s])) return toast(L("Выберите хотя бы один сайт","Оберіть хоча б один сайт"));
+      A.state = "run"; A.progress = 0; R();
+      const on = srcs.filter(s => A.src[s]);
+      on.forEach((s, i) => later(() => { A.progress = i + 1; R(); }, 450 * (i + 1)));
+      later(() => { A.state = "done"; R(); }, 450 * on.length + 350);
+    };
+    const out = [h("div",{class:"card"},
+      h("div",{class:"row"}, h("span",{class:"badge ok",text:L("📄 Резюме: только на телефоне","📄 Резюме: лише на телефоні")})),
+      ...field(L("Кем ищу работу","Ким шукаю роботу"), h("input",{class:"in",value:A.q,oninput:keep(A,"q"),onkeydown:e=>{ if(e.key==="Enter") run(); }})),
+      h("div",{class:"chips"}, chip(L("🌍 Удалённо","🌍 Віддалено"), A.remote, ()=>{ A.remote = !A.remote; R(); }), chip(L("📍 В городе: ","📍 У місті: ")+A.city, A.local, ()=>{ A.local = !A.local; R(); })),
+      h("div",{class:"chips"}, srcs.map(s => chip(s, A.src[s], ()=>{ A.src[s] = !A.src[s]; R(); }))),
+      h("button",{type:"button",class:"btn full",disabled:A.state === "run",onclick:run,text:L("🔍 Найти","🔍 Знайти")}))];
+    if(A.state === "run"){
+      const on = srcs.filter(s => A.src[s]);
+      out.push(h("div",{class:"card"}, on.map((s, i) => h("div",{class:"loader"}, i < A.progress ? "✅" : h("span",{class:"spin"}), " "+L("Проверяю ","Перевіряю ")+s+"…"))));
+    }
+    if(A.state === "done"){
+      const list = JOBS.filter(j => A.src[j.src] && ((j.remote && A.remote) || (!j.remote && A.local)) && !A.black.includes(j.co)).sort((a, b) => b.m - a.m);
+      out.push(h("p",{class:"sub",text:L("Найдено: ","Знайдено: ")+list.length+" · "+L("ИИ сравнил с вашим резюме","ШІ порівняв з вашим резюме")}));
+      if(!list.length) out.push(h("p",{class:"empty",text:L("Ничего не найдено. Включите больше сайтов.","Нічого не знайдено. Увімкніть більше сайтів.")}));
+      list.forEach(j => out.push(h("div",{class:"card"},
+        h("div",{class:"row sp"}, h("b",{class:"grow",text:tx(j.title)}), h("span",{class:"badge "+(j.m >= 85 ? "ok" : "ac"),text:j.m+"%"})),
+        h("span",{class:"sub",text:j.co+" · "+j.src+" · "+(j.remote ? L("удалённо","віддалено") : A.city)+" · "+j.pay}),
+        h("div",{class:"note",text:"🤖 "+tx(j.why)}),
+        h("div",{class:"row"},
+          h("button",{type:"button",class:"btn sm",onclick:()=>toast(L("В приложении откроется вакансия на ","У застосунку відкриється вакансія на ")+j.src),text:L("Открыть","Відкрити")}),
+          h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ A.black.push(j.co); R(); toast(j.co+L(" — в чёрном списке"," — у чорному списку")); },text:L("🚫 Не показывать","🚫 Не показувати")})))));
+    }
+    return out;
+  },
+  fh(A, R){
+    return [
+      h("div",{class:"card"},
+        h("div",{class:"row sp"}, h("b",{text:L("Радар заказов","Радар замовлень")}), h("span",{class:"badge ok",text:L("работает","працює")})),
+        h("span",{class:"sub",text:L("Проверяет Freelancehunt сам, с безопасной паузой. Последняя проверка: 4 мин назад.","Перевіряє Freelancehunt сам, з безпечною паузою. Остання перевірка: 4 хв тому.")}),
+        h("div",{class:"chk"}, h("span",{class:"grow",text:L("🔔 Писать в Telegram, когда есть новое","🔔 Писати в Telegram, коли є нове")}),
+          h("button",{type:"button",class:"box"+(A.fhTg?" on":""),"aria-pressed":A.fhTg?"true":"false",onclick:()=>{ A.fhTg = !A.fhTg; R(); },text:A.fhTg?"✓":""}))),
+      ...FH.map(p => h("div",{class:"card"},
+        h("div",{class:"row sp"}, h("b",{class:"grow",text:tx(p.t)}), !A.seen[p.id] ? h("span",{class:"badge hot",text:L("новый","новий")}) : null),
+        h("span",{class:"sub",text:L("Бюджет: ","Бюджет: ")+p.budget+" · "+L("ставок: ","ставок: ")+p.n+" · "+p.ago+L(" мин назад"," хв тому")}),
+        h("div",{class:"row"}, h("button",{type:"button",class:"btn sm",onclick:()=>{ A.seen[p.id] = true; R(); toast(L("В приложении откроется проект на Freelancehunt","У застосунку відкриється проєкт на Freelancehunt")); },text:L("Открыть","Відкрити")}))))];
+  },
+  blackView(A, R){
+    return [h("div",{class:"card"},
+      h("p",{class:"sub",text:L("Эти работодатели больше не показываются в поиске.","Ці роботодавці більше не показуються в пошуку.")}),
+      A.black.length ? A.black.map(c => h("div",{class:"chk"}, h("span",{class:"grow",text:"🚫 "+c}),
+        h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ A.black = A.black.filter(x => x !== c); R(); },text:L("Вернуть","Повернути")}))) :
+        h("p",{class:"empty",text:L("Список пуст","Список порожній")}))];
+  }
+};
+
+/* =========================================================
+   AYS DATABASE
+   ========================================================= */
+const FIELDS = {
+  auto:{icon:"🚗", t:{ru:"Авторемонт",uk:"Авторемонт"}, s:[{ru:"Замена масла",uk:"Заміна оливи"},{ru:"Диагностика",uk:"Діагностика"},{ru:"Ремонт ходовой",uk:"Ремонт ходової"},{ru:"Шиномонтаж",uk:"Шиномонтаж"}]},
+  build:{icon:"🧱", t:{ru:"Ремонтно-строительные работы",uk:"Ремонтно-будівельні роботи"}, s:[{ru:"Укладка плитки",uk:"Укладання плитки"},{ru:"Покраска стен",uk:"Фарбування стін"},{ru:"Установка окон",uk:"Встановлення вікон"},{ru:"Электрика",uk:"Електрика"}]},
+  it:{icon:"💻", t:{ru:"IT-услуги",uk:"IT-послуги"}, s:[{ru:"Telegram-бот",uk:"Telegram-бот"},{ru:"Сайт-визитка",uk:"Сайт-візитка"},{ru:"Автоматизация заявок",uk:"Автоматизація заявок"},{ru:"Поддержка",uk:"Підтримка"}]}
+};
+const DATABASE = {
+  icon:"🗂️", accent:"#4338CA", name:{ru:"AYS Database",uk:"AYS Database"},
+  cta:() => ({href:tgLink("AYS Database"), text:L("Хочу такое приложение","Хочу такий застосунок")}),
+  init(){
+    return {screen:"fields", field:null, cur:null, modal:null, q:"", form:null, show:{}, newField:"",
+      clients:[
+        {id:id(), field:"it", name:"Kwiaciarnia Róża", phone:"+48 601 222 333", svc:0, price:1200, deal:{ru:"Бот записи + напоминания, оплата 50/50",uk:"Бот запису + нагадування, оплата 50/50"}, support:true, login:"admin@roza.pl", pass:"Roza#2026!"},
+        {id:id(), field:"it", name:"Auto Serwis Marek", phone:"+48 602 444 555", svc:2, price:800, deal:{ru:"Заявки с сайта в Telegram",uk:"Заявки з сайту в Telegram"}, support:false, login:"", pass:""},
+        {id:id(), field:"build", name:"Анна К.", phone:"+48 603 777 888", svc:0, price:2400, deal:{ru:"Ванная 6 м², материал клиента",uk:"Ванна 6 м², матеріал клієнта"}, support:false, login:"", pass:""}]};
+  },
+  title(A){
+    if(A.screen === "fields") return L("Сфера деятельности","Сфера діяльності");
+    if(A.screen === "form") return L("Новый клиент","Новий клієнт");
+    if(A.screen === "card") return A.cur.name;
+    return FIELDS[A.field].icon+" "+tx(FIELDS[A.field].t);
+  },
+  topBtn(A, R){
+    if(A.screen === "fields") return null;
+    if(A.screen === "list") return h("button",{type:"button",class:"ib",onclick:()=>{ A.screen = "fields"; R(); },text:"‹"});
+    return h("button",{type:"button",class:"ib",onclick:()=>{ A.screen = "list"; R(); },text:"‹ "+L("Назад","Назад")});
+  },
+  view(A, R){
+    if(A.screen === "fields"){
+      const addField = () => { const t = A.newField.trim(); if(!t) return; const k = "f"+id(); FIELDS[k] = {icon:"⭐", t, s:[{ru:"Основная услуга",uk:"Основна послуга"}]}; A.newField = ""; A.field = k; A.screen = "list"; R(); };
+      return [
+        h("p",{class:"sub",text:L("Выберите сферу — в списке услуг будут только её услуги.","Оберіть сферу — у списку послуг будуть лише її послуги.")}),
+        ...Object.keys(FIELDS).map(k => h("button",{type:"button",class:"card tap",onclick:()=>{ A.field = k; A.screen = "list"; R(); }},
+          h("div",{class:"row sp"}, h("b",{text:FIELDS[k].icon+" "+tx(FIELDS[k].t)}), h("span",{class:"badge",text:String(A.clients.filter(c => c.field === k).length)})),
+          h("span",{class:"sub",text:FIELDS[k].s.map(tx).join(" · ")}))),
+        h("div",{class:"card"}, h("div",{class:"row"},
+          h("input",{class:"in",placeholder:L("Своя сфера, например: кулинария","Своя сфера, наприклад: кулінарія"),value:A.newField,oninput:keep(A,"newField"),onkeydown:e=>{ if(e.key==="Enter") addField(); }}),
+          h("button",{type:"button",class:"btn",onclick:addField,text:"+"})))];
+    }
+    if(A.screen === "form") return this.formView(A, R);
+    if(A.screen === "card") return this.cardView(A, R);
+    const q = A.q.trim().toLowerCase();
+    const list = A.clients.filter(c => c.field === A.field && (!q || c.name.toLowerCase().includes(q) || c.phone.includes(q)));
+    return [
+      h("input",{class:"in",type:"search",placeholder:L("🔎 Поиск по имени или телефону","🔎 Пошук за ім’ям або телефоном"),value:A.q,oninput:e=>{ A.q = e.target.value; R(); }}),
+      ...(list.length ? list.map(c => h("button",{type:"button",class:"card tap",onclick:()=>{ A.cur = c; A.screen = "card"; R(); }},
+        h("div",{class:"row sp"}, h("b",{text:c.name}), c.support ? h("span",{class:"badge ok",text:L("обслуживаю","обслуговую")}) : null),
+        h("span",{class:"sub",text:tx(FIELDS[c.field].s[c.svc])+" · "+money(c.price)}),
+        h("span",{class:"sub",text:c.phone}))) : [h("p",{class:"empty",text:L("Клиентов пока нет — нажмите «+».","Клієнтів поки немає — натисніть «+».")})]),
+      h("button",{type:"button",class:"btn ghost full",onclick:()=>{ A.modal = "export"; R(); },text:L("☁️ Экспорт базы","☁️ Експорт бази")})];
+  },
+  fab(A, R){
+    if(A.screen !== "list") return null;
+    return h("button",{type:"button",class:"fab","aria-label":L("Новый клиент","Новий клієнт"),onclick:()=>{ A.form = {name:"", phone:"", svc:0, price:"", deal:"", support:true, login:"", pass:""}; A.screen = "form"; R(); },text:"+"});
+  },
+  formView(A, R){
+    const f = A.form;
+    const save = () => {
+      if(!f.name.trim()) return toast(L("Укажите имя клиента","Вкажіть ім’я клієнта"));
+      const c = {id:id(), field:A.field, name:f.name.trim(), phone:f.phone.trim(), svc:Number(f.svc), price:parseFloat(f.price) || 0, deal:f.deal.trim(), support:f.support, login:f.login.trim(), pass:f.pass};
+      A.clients.unshift(c); A.cur = c; A.screen = "card"; R(); toast(L("Клиент сохранён","Клієнта збережено"));
+    };
+    return [h("div",{class:"card"},
+      ...field(L("Имя или фирма","Ім’я або фірма"), h("input",{class:"in",value:f.name,oninput:keep(f,"name")})),
+      ...field(L("Телефон","Телефон"), h("input",{class:"in",type:"tel",value:f.phone,oninput:keep(f,"phone")})),
+      ...field(L("Услуга","Послуга"), h("select",{class:"in",onchange:e=>{ f.svc = e.target.value; }}, FIELDS[A.field].s.map((s, i) => h("option",{value:String(i),selected:Number(f.svc) === i,text:tx(s)})))),
+      ...field(L("Цена, ","Ціна, ")+CUR, h("input",{class:"in",type:"number",inputmode:"decimal",value:f.price,oninput:keep(f,"price")})),
+      ...field(L("О чём договорились","Про що домовилися"), h("textarea",{class:"in",rows:"2",oninput:keep(f,"deal")}, f.deal)),
+      h("div",{class:"chk"}, h("span",{class:"grow",text:L("Обслуживаю дальше","Обслуговую далі")}),
+        h("button",{type:"button",class:"box"+(f.support?" on":""),"aria-pressed":f.support?"true":"false",onclick:()=>{ f.support = !f.support; R(); },text:f.support?"✓":""})),
+      ...field(L("🔐 Доступы клиента (шифруются)","🔐 Доступи клієнта (шифруються)"), h("input",{class:"in",placeholder:L("Логин","Логін"),value:f.login,oninput:keep(f,"login"),autocomplete:"off"})),
+      h("input",{class:"in",type:"password",placeholder:L("Пароль или токен","Пароль або токен"),value:f.pass,oninput:keep(f,"pass"),autocomplete:"new-password"}),
+      h("button",{type:"button",class:"btn full",onclick:save,text:L("Сохранить","Зберегти")}))];
+  },
+  cardView(A, R){
+    const c = A.cur, sh = A.show[c.id];
+    return [h("div",{class:"card"},
+      h("div",{class:"row sp"}, h("b",{text:c.name}), c.support ? h("span",{class:"badge ok",text:L("обслуживаю","обслуговую")}) : h("span",{class:"badge",text:L("разово","разово")})),
+      h("span",{class:"sub",text:"📞 "+(c.phone || "—")}),
+      h("span",{text:"🛠️ "+tx(FIELDS[c.field].s[c.svc])+" · "+money(c.price)}),
+      tx(c.deal) ? h("div",{class:"note",text:"🤝 "+tx(c.deal)}) : null),
+      h("div",{class:"card"},
+        h("b",{text:L("🔐 Доступы","🔐 Доступи")}),
+        c.login || c.pass ? [
+          h("span",{class:"sub",text:L("Логин: ","Логін: ")+(c.login || "—")}),
+          h("div",{class:"row sp"}, h("span",{class:"sub",text:L("Пароль: ","Пароль: ")+(sh ? c.pass : "••••••••")}),
+            h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ A.show[c.id] = !sh; R(); },text:sh ? L("Скрыть","Сховати") : L("👁 Показать","👁 Показати")})),
+          h("span",{class:"sub",text:L("Хранится зашифрованным, в облако уходит тоже зашифрованным.","Зберігається зашифрованим, у хмару йде теж зашифрованим.")})] :
+          h("span",{class:"sub",text:L("Не указаны","Не вказані")}))];
+  },
+  modal(A, R){
+    if(!A.modal) return null;
+    const close = () => { A.modal = null; R(); };
+    if(A.modal === "saved") return h("div",{class:"modal",onclick:e=>{ if(e.target.classList.contains("modal")) close(); }},
+      h("div",{class:"sheet"},
+        h("b",{text:L("✅ Сохранено: ","✅ Збережено: ")+A.savedTo}),
+        h("span",{class:"sub",text:"clients_"+new Date().toISOString().slice(0,10)+".aysdb · AES-256"}),
+        h("div",{class:"note"}, h("div",{text:L("Так файл выглядит без пароля:","Так файл виглядає без пароля:")}), h("div",{class:"mono",text:"U2FsdGVkX1+q8Zr7dKx0bJ3kQ0eVnW1mR4tY9pL2sH6vA8cN5uF0gE7iO3wB1zXyT"})),
+        h("button",{type:"button",class:"btn full",onclick:close,text:"OK"})));
+    const dest = ["Google Drive","OneDrive","Dropbox",L("Память телефона","Пам’ять телефону")];
+    return h("div",{class:"modal",onclick:e=>{ if(e.target.classList.contains("modal")) close(); }},
+      h("div",{class:"sheet"},
+        h("b",{text:L("Куда сохранить копию базы?","Куди зберегти копію бази?")}),
+        h("span",{class:"sub",text:L("Любое облако или папка. Пароли клиентов шифруются до отправки.","Будь-яка хмара чи папка. Паролі клієнтів шифруються до надсилання.")}),
+        ...dest.map(d => h("button",{type:"button",class:"btn ghost full",onclick:()=>{ A.savedTo = d; A.modal = "saved"; R(); },text:"☁️ "+d})),
+        h("button",{type:"button",class:"btn ghost full",onclick:close,text:L("Отмена","Скасувати")})));
+  }
+};
+
+/* ================= ОБЩАЯ ОБОЛОЧКА ================= */
+function tgLink(appName){
+  const msg = L("Здравствуйте! Посмотрел демо «"+appName+"» на сайте. Хочу такое приложение.","Вітаю! Подивився демо «"+appName+"» на сайті. Хочу такий застосунок.");
+  return "https://t.me/"+CONTACT_TG+"?text="+encodeURIComponent(msg);
+}
+const APPS = {ayslife:AYSLIFE, zamer:ZAMER, jobradar:JOBRADAR, database:DATABASE};
+const APP_ID = Object.prototype.hasOwnProperty.call(APPS, P.get("app")) ? P.get("app") : "ayslife";
+const X = APPS[APP_ID];
+document.documentElement.style.setProperty("--accent", X.accent);
+let A = X.init();
+const root = document.getElementById("app");
+let scrollKey = "", lastScroll = 0;
+
+function render(){
+  document.documentElement.lang = lang;
+  document.title = tx(X.name)+" — "+L("демо","демо");
+  const oldBody = root.querySelector(".body");
+  const key = (A.tab || "")+"|"+(A.screen || "");
+  const keepScroll = oldBody && key === scrollKey ? oldBody.scrollTop : 0;
+  scrollKey = key;
+  const R = () => render();
+  const body = h("div",{class:"body"}, X.view(A, R));
+  toastEl = h("div",{class:"toast",role:"status"});
+  const device = h("div",{class:"device"},
+    h("div",{class:"top"},
+      h("b",{text:X.title(A)}),
+      X.topBtn ? X.topBtn(A, R) : null,
+      h("button",{type:"button",class:"ib",title:L("Начать заново","Почати знову"),"aria-label":L("Начать заново","Почати знову"),onclick:()=>{ gen++; A = X.init(); render(); },text:"↻"})),
+    body,
+    X.tabs ? h("div",{class:"tabs"}, X.tabs.map(([k, ic, lb]) => h("button",{type:"button","aria-pressed":A.tab === k ? "true" : "false",onclick:()=>{ A.tab = k; render(); }}, h("span",{text:ic}), lb()))) : null,
+    X.fab ? X.fab(A, R) : null,
+    X.modal ? X.modal(A, R) : null,
+    toastEl);
+  const cta = X.cta();
+  root.replaceChildren(
+    h("div",{class:"bar"},
+      h("div",{class:"title"}, h("span",{"aria-hidden":"true",text:X.icon}), h("span",{class:"nm",text:tx(X.name)}), h("span",{class:"pill",text:L("Демо","Демо")})),
+      h("div",{class:"seg",role:"group","aria-label":L("Язык","Мова")},
+        h("button",{type:"button","aria-pressed":lang === "ru" ? "true" : "false",onclick:()=>{ lang = "ru"; render(); },text:"RU"}),
+        h("button",{type:"button","aria-pressed":lang === "uk" ? "true" : "false",onclick:()=>{ lang = "uk"; render(); },text:"UA"}))),
+    h("div",{class:"stage"}, device),
+    h("div",{class:"cta"}, h("a",{href:cta.href,target:"_blank",rel:"noopener",text:cta.text+" →"})));
+  body.scrollTop = keepScroll;
+}
+render();
+})();
+</script>
+</body>
+</html>
