@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Демо приложений AYS Soft</title>
 <style>
 :root{--accent:#1747C9;--ink:#13202A;--muted:#64748B;--line:#DCE3EA;--surface:#FFFFFF;--soft:#F1F5F9;--bg:#F6F8FA;--ok:#15803D;--danger:#B91C1C;--warn:#B45309}
@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;background:transparent;color:var(--ink);font:15px
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#app{height:100vh;min-height:540px;max-width:940px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+#app{height:100vh;height:100dvh;min-height:540px;max-width:940px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;min-width:0}
 .title .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -25,6 +25,7 @@ button{cursor:pointer}
 .top b{font-size:16.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .ib{border:0;background:rgba(255,255,255,.18);color:#fff;min-width:34px;height:34px;border-radius:10px;font-size:16px;padding:0 9px;font-weight:600}
 .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:10px}
+.body.typing::after{content:"";flex:none;height:45vh}
 .tabs{display:flex;background:var(--surface);border-top:1px solid var(--line);flex:none}
 .tabs button{flex:1;border:0;background:none;padding:7px 2px 8px;font-size:11.5px;font-weight:600;color:var(--muted);display:grid;justify-items:center;gap:1px}
 .tabs button span{font-size:19px;line-height:1.2}
@@ -249,127 +250,271 @@ const AYSLIFE = {
 };
 
 /* =========================================================
-   AYS ЗАМЕР
+   AYS ЗАМЕР — как в приложении 2.0.2: 10 видов замеров,
+   единица цены в каждом замере, эскизы, лист замера и КП
    ========================================================= */
+const Z_UNITS = {m2:{ru:"м²",uk:"м²"}, m:{ru:"пог. м",uk:"пог. м"}, pcs:{ru:"шт",uk:"шт"}, m3:{ru:"м³",uk:"м³"}, hour:{ru:"час",uk:"год"}, set:{ru:"комплект",uk:"комплект"}};
+const ZROOMS = [["kitchen",{ru:"Кухня",uk:"Кухня"}],["living",{ru:"Гостиная",uk:"Вітальня"}],["bedroom",{ru:"Спальня",uk:"Спальня"}],["kids",{ru:"Детская",uk:"Дитяча"}],["bathroom",{ru:"Ванная",uk:"Ванна"}],["hall",{ru:"Прихожая",uk:"Передпокій"}],["balcony",{ru:"Балкон",uk:"Балкон"}],["stairwell",{ru:"Лестница",uk:"Сходи"}],["facade",{ru:"Фасад",uk:"Фасад"}]];
+const YN = [["yes",{ru:"Да",uk:"Так"}],["no",{ru:"Нет",uk:"Ні"}]];
+const SASH = [["fixed",{ru:"Глухая",uk:"Глуха"}],["turn",{ru:"Поворотная",uk:"Поворотна"}],["tilt",{ru:"Откидная",uk:"Відкидна"}],["tilt_turn",{ru:"Поворотно-откидная",uk:"Поворотно-відкидна"}],["slide",{ru:"Раздвижная",uk:"Розсувна"}]];
+const zn = (v, k) => { const x = parseFloat(String(v[k] == null ? "" : v[k]).replace(",", ".")); return isFinite(x) ? x : 0; };
+const zf = (x, d) => (Math.round(x * Math.pow(10, d == null ? 2 : d)) / Math.pow(10, d == null ? 2 : d)).toLocaleString(loc());
+const ZF = (k, type, ru, uk, def, extra) => Object.assign({k, type, lbl:{ru, uk}, def}, extra || {});
+const room = () => ZF("room","choice","Помещение","Приміщення","living",{opts:ZROOMS});
+
+const ZKINDS = {
+  window:{icon:"🪟", name:{ru:"Окно",uk:"Вікно"}, unit:"pcs", price:1450,
+    fields:[room(),
+      ZF("sashes","choice","Створок","Стулок","2",{opts:[["1",{ru:"1",uk:"1"}],["2",{ru:"2",uk:"2"}],["3",{ru:"3",uk:"3"}]]}),
+      ZF("w","num","Ширина, мм","Ширина, мм","1450"), ZF("h","num","Высота, мм","Висота, мм","1420"), ZF("count","int","Количество","Кількість","1"),
+      ZF("c1","choice","Створка 1","Стулка 1","fixed",{opts:SASH}), ZF("c2","choice","Створка 2","Стулка 2","tilt_turn",{opts:SASH,show:v=>+v.sashes>=2}), ZF("c3","choice","Створка 3","Стулка 3","fixed",{opts:SASH,show:v=>+v.sashes>=3}),
+      ZF("profile","choice","Профиль","Профіль","Rehau Grazio",{opts:["Rehau Blitz","Rehau Grazio","VEKA Softline","KBE","Salamander","Aluplast","Schüco"].map(x=>[x,{ru:x,uk:x}])}),
+      ZF("glass","choice","Стеклопакет","Склопакет","double",{opts:[["single",{ru:"1 стекло",uk:"1 скло"}],["double",{ru:"2 стекла",uk:"2 скла"}],["triple",{ru:"3 стекла",uk:"3 скла"}],["sandwich",{ru:"Сэндвич",uk:"Сендвіч"}]]}),
+      ZF("net","choice","Москитная сетка","Москітна сітка","yes",{opts:YN}),
+      ZF("sill","choice","Подоконник","Підвіконня","pvc",{opts:[["none",{ru:"Отсутствует",uk:"Відсутнє"}],["pvc",{ru:"ПВХ",uk:"ПВХ"}],["wood",{ru:"Дерево",uk:"Дерево"}],["stone",{ru:"Камень",uk:"Камінь"}]]}),
+      ZF("drain","choice","Отлив","Відлив","steel",{opts:[["none",{ru:"Отсутствует",uk:"Відсутній"}],["steel",{ru:"Сталь",uk:"Сталь"}],["alu",{ru:"Алюминий",uk:"Алюміній"}]]}),
+      ZF("blinds","choice","Жалюзи","Жалюзі","none",{opts:[["none",{ru:"Отсутствуют",uk:"Відсутні"}],["horizontal",{ru:"Горизонтальные",uk:"Горизонтальні"}],["roller",{ru:"Рулонные",uk:"Рулонні"}],["daynight",{ru:"День-ночь",uk:"День-ніч"}],["rollshutter",{ru:"Роллета",uk:"Ролета"}]]}),
+      ZF("mount","choice","Монтаж","Монтаж","yes",{opts:YN}), ZF("dism","choice","Демонтаж старого","Демонтаж старого","yes",{opts:YN})],
+    calc(v){ const w = zn(v,"w"), h = zn(v,"h"), n = Math.max(1, zn(v,"count")), a = w*h/1e6;
+      const rows = [[L("Площадь","Площа"), zf(a*n,2)+" м²"],[L("Периметр монтажа","Периметр монтажу"), zf(2*(w+h)/1000*n,2)+" "+L("пог. м","пог. м")]];
+      if(v.sill !== "none") rows.push([L("Подоконник","Підвіконня"), zf((w+100)/1000,2)+" "+L("м","м")+" × "+n]);
+      if(v.drain !== "none") rows.push([L("Отлив","Відлив"), zf((w+50)/1000,2)+" "+L("м","м")+" × "+n]);
+      return {rows, qty:{pcs:n, m2:a*n, m:2*(w+h)/1000*n}, summary:w+" × "+h+" "+L("мм","мм")+" · "+v.sashes+" "+L("ств.","стул.")+" · "+n+" "+L("шт","шт")}; },
+    draw:"window"},
+  door:{icon:"🚪", name:{ru:"Дверь",uk:"Двері"}, unit:"pcs", price:1200,
+    fields:[room(),
+      ZF("door_type","choice","Тип","Тип","interior",{opts:[["interior",{ru:"Межкомнатная",uk:"Міжкімнатні"}],["entrance",{ru:"Входная",uk:"Вхідні"}]]}),
+      ZF("w","num","Ширина проёма, мм","Ширина прорізу, мм","900"), ZF("h","num","Высота проёма, мм","Висота прорізу, мм","2080"), ZF("wall","num","Толщина стены, мм","Товщина стіни, мм","120"), ZF("count","int","Количество","Кількість","1"),
+      ZF("leaf","choice","Полотно","Полотно","single",{opts:[["single",{ru:"Одностворчатая",uk:"Одностулкові"}],["onehalf",{ru:"Полуторная",uk:"Півторні"}],["double",{ru:"Двустворчатая",uk:"Двостулкові"}]]}),
+      ZF("side","choice","Петли","Петлі","left",{opts:[["left",{ru:"Слева",uk:"Ліворуч"}],["right",{ru:"Справа",uk:"Праворуч"}]]}),
+      ZF("swing","choice","Открывание","Відкривання","inward",{opts:[["inward",{ru:"Внутрь",uk:"Всередину"}],["outward",{ru:"Наружу",uk:"Назовні"}]]}),
+      ZF("hw","choice","Фурнитура","Фурнітура","lock",{opts:[["lock",{ru:"Ручка + замок",uk:"Ручка + замок"}],["latch",{ru:"Ручка + защёлка",uk:"Ручка + засувка"}],["wc",{ru:"Ручка WC",uk:"Ручка WC"}],["none",{ru:"Отсутствует",uk:"Відсутня"}]]}),
+      ZF("trim","choice","Наличники","Лиштви","two",{opts:[["none",{ru:"Нет",uk:"Ні"}],["one",{ru:"С одной стороны",uk:"З одного боку"}],["two",{ru:"С двух сторон",uk:"З двох боків"}]]}),
+      ZF("threshold","choice","Порог","Поріг","no",{opts:YN}), ZF("mount","choice","Монтаж","Монтаж","yes",{opts:YN})],
+    calc(v){ const w = zn(v,"w"), h = zn(v,"h"), n = Math.max(1, zn(v,"count"));
+      const leaf = v.door_type === "entrance" ? [860,880,910,960,980,1010].filter(x => x <= w - 60).pop() : [600,700,800,900].filter(x => x <= w - 70).pop();
+      const rows = [[L("Рекомендуемое полотно","Рекомендоване полотно"), leaf ? leaf+" "+L("мм","мм") : L("нестандарт","нестандарт")], [L("Доборы","Добори"), zn(v,"wall") > 75 ? L("нужны, ","потрібні, ")+(zn(v,"wall")-75)+" "+L("мм","мм") : L("не нужны","не потрібні")]];
+      return {rows, qty:{pcs:n, m2:w*h/1e6*n}, summary:w+" × "+h+" "+L("мм","мм")+" · "+n+" "+L("шт","шт")}; },
+    draw:"door"},
+  floor:{icon:"🟫", name:{ru:"Пол",uk:"Підлога"}, unit:"m2", price:45,
+    fields:[room(), ZF("a","num","Длина, м","Довжина, м","4.2"), ZF("b","num","Ширина, м","Ширина, м","3.5"),
+      ZF("material","choice","Покрытие","Покриття","laminate",{opts:[["laminate",{ru:"Ламинат",uk:"Ламінат"}],["parquet",{ru:"Паркет",uk:"Паркет"}],["vinyl",{ru:"Винил",uk:"Вініл"}],["linoleum",{ru:"Линолеум",uk:"Лінолеум"}],["tile",{ru:"Плитка",uk:"Плитка"}],["carpet",{ru:"Ковролин",uk:"Ковролін"}]]}),
+      ZF("layout","choice","Укладка","Укладання","straight",{opts:[["straight",{ru:"Прямая",uk:"Пряма"}],["diagonal",{ru:"Диагональ",uk:"Діагональ"}]]}),
+      ZF("reserve","num","Запас, %","Запас, %","7"), ZF("pack","num","м² в упаковке","м² в упаковці","2.4"), ZF("doors","num","Ширина дверей (минус плинтус), м","Ширина дверей (мінус плінтус), м","0.8")],
+    calc(v){ const s = zn(v,"a")*zn(v,"b"), res = zn(v,"reserve") + (v.layout === "diagonal" ? 8 : 0), need = s*(1+res/100), pl = Math.max(0, 2*(zn(v,"a")+zn(v,"b")) - zn(v,"doors"));
+      const rows = [[L("Площадь","Площа"), zf(s)+" м²"],[L("С запасом ","З запасом ")+res+"%", zf(need)+" м²"],[L("Плинтус","Плінтус"), zf(pl)+" "+L("пог. м","пог. м")]];
+      if(zn(v,"pack") > 0) rows.push([L("Упаковок","Упаковок"), String(Math.ceil(need/zn(v,"pack")))]);
+      return {rows, qty:{m2:s, m:pl, pcs:1}, summary:zf(s)+" м² · "+tx(this.fields[3].opts.find(o=>o[0]===v.material)[1])}; }},
+  wall:{icon:"🧱", name:{ru:"Стены",uk:"Стіни"}, unit:"m2", price:35,
+    fields:[room(), ZF("a","num","Длина, м","Довжина, м","4.2"), ZF("b","num","Ширина, м","Ширина, м","3.5"), ZF("h","num","Высота, м","Висота, м","2.7"), ZF("open","num","Окна и двери, м²","Вікна та двері, м²","3.5"),
+      ZF("finish","choice","Отделка","Оздоблення","paint",{opts:[["paint",{ru:"Покраска",uk:"Фарбування"}],["wallpaper",{ru:"Обои",uk:"Шпалери"}],["plaster",{ru:"Штукатурка",uk:"Штукатурка"}],["panels",{ru:"Панели",uk:"Панелі"}]]}),
+      ZF("coats","int","Слоёв краски","Шарів фарби","2",{show:v=>v.finish==="paint"}), ZF("roll_l","num","Длина рулона, м","Довжина рулону, м","10.05",{show:v=>v.finish==="wallpaper"})],
+    calc(v){ const per = 2*(zn(v,"a")+zn(v,"b")), s = Math.max(0, per*zn(v,"h") - zn(v,"open")), rows = [[L("Периметр","Периметр"), zf(per)+" "+L("м","м")],[L("Площадь стен","Площа стін"), zf(s)+" м²"]];
+      if(v.finish === "paint") rows.push([L("Краска","Фарба"), zf(s*0.12*Math.max(1,zn(v,"coats")),1)+" "+L("л","л")]);
+      if(v.finish === "wallpaper"){ const per1 = Math.max(1, Math.floor(zn(v,"roll_l")/Math.max(0.5, zn(v,"h")+0.1))); rows.push([L("Рулонов (1,06 м)","Рулонів (1,06 м)"), String(Math.ceil(Math.ceil(per/1.06)/per1))]); }
+      return {rows, qty:{m2:s, m:per, pcs:1}, summary:zf(s)+" м²"}; }},
+  ceiling:{icon:"⬜", name:{ru:"Потолок",uk:"Стеля"}, unit:"m2", price:60,
+    fields:[room(), ZF("a","num","Длина, м","Довжина, м","4.2"), ZF("b","num","Ширина, м","Ширина, м","3.5"),
+      ZF("type","choice","Тип","Тип","stretch",{opts:[["stretch",{ru:"Натяжной",uk:"Натяжна"}],["drywall",{ru:"Гипсокартон",uk:"Гіпсокартон"}],["paint",{ru:"Покраска",uk:"Фарбування"}],["armstrong",{ru:"Армстронг",uk:"Армстронг"}]]}),
+      ZF("corners","int","Углов","Кутів","4"), ZF("lights","int","Светильников","Світильників","6"), ZF("pipes","int","Обходов труб","Обходів труб","0")],
+    calc(v){ const s = zn(v,"a")*zn(v,"b"), per = 2*(zn(v,"a")+zn(v,"b"));
+      return {rows:[[L("Площадь","Площа"), zf(s)+" м²"],[L("Периметр (профиль/багет)","Периметр (профіль/багет)"), zf(per)+" "+L("пог. м","пог. м")],[L("Светильники","Світильники"), String(zn(v,"lights"))]], qty:{m2:s, m:per, pcs:zn(v,"lights")}, summary:zf(s)+" м²"}; }},
+  tile:{icon:"🔲", name:{ru:"Плитка",uk:"Плитка"}, unit:"m2", price:110,
+    fields:[room(), ZF("a","num","Длина, м","Довжина, м","2.4"), ZF("b","num","Ширина (или высота), м","Ширина (або висота), м","1.8"),
+      ZF("tw","num","Плитка: ширина, см","Плитка: ширина, см","30"), ZF("th","num","Плитка: длина, см","Плитка: довжина, см","60"), ZF("seam","num","Шов, мм","Шов, мм","2"), ZF("reserve","num","Запас, %","Запас, %","10"),
+      ZF("layout","choice","Укладка","Укладання","straight",{opts:[["straight",{ru:"Прямая",uk:"Пряма"}],["diagonal",{ru:"Диагональ",uk:"Діагональ"}]]})],
+    calc(v){ const s = zn(v,"a")*zn(v,"b"), t = (zn(v,"tw")+zn(v,"seam")/10)*(zn(v,"th")+zn(v,"seam")/10)/1e4, res = zn(v,"reserve") + (v.layout === "diagonal" ? 5 : 0), cnt = t > 0 ? Math.ceil(s*(1+res/100)/t) : 0;
+      return {rows:[[L("Площадь","Площа"), zf(s)+" м²"],[L("Плиток с запасом ","Плиток із запасом ")+res+"%", cnt+" "+L("шт","шт")],[L("Клей (~5 кг/м²)","Клей (~5 кг/м²)"), zf(s*5,0)+" "+L("кг","кг")]], qty:{m2:s, pcs:cnt}, summary:zf(s)+" м² · "+cnt+" "+L("шт","шт")}; }},
+  railing:{icon:"🛡️", name:{ru:"Перила / ограждение",uk:"Поручні / огорожа"}, unit:"m", price:420,
+    fields:[room(), ZF("rail_type","choice","Тип","Тип","stair",{opts:[["stair",{ru:"Лестничные",uk:"Сходові"}],["flat",{ru:"Прямые (балкон)",uk:"Прямі (балкон)"}]]}),
+      ZF("length","num","Длина по полу, м","Довжина по підлозі, м","3.6"), ZF("rise","num","Подъём, мм","Підйом, мм","2700",{show:v=>v.rail_type==="stair"}), ZF("height","num","Высота, мм","Висота, мм","900"),
+      ZF("sides","int","Сторон","Сторін","1"), ZF("step","num","Шаг стоек, м","Крок стійок, м","1.2"), ZF("bal","num","Балясина, мм","Балясина, мм","40"), ZF("clear","num","Зазор, мм","Зазор, мм","100"),
+      ZF("mat","choice","Материал","Матеріал","wood",{opts:[["wood",{ru:"Дерево",uk:"Дерево"}],["steel",{ru:"Сталь",uk:"Сталь"}],["stainless",{ru:"Нержавейка",uk:"Нержавійка"}],["glass",{ru:"Стекло",uk:"Скло"}],["forged",{ru:"Ковка",uk:"Кування"}]]})],
+    calc(v){ const len = zn(v,"length"), rise = v.rail_type === "stair" ? zn(v,"rise")/1000 : 0, hand = Math.sqrt(len*len+rise*rise)*Math.max(1,zn(v,"sides"));
+      const posts = (Math.ceil(len/Math.max(0.3,zn(v,"step")))+1)*Math.max(1,zn(v,"sides")), bal = Math.floor(len*1000/Math.max(1,zn(v,"bal")+zn(v,"clear")))*Math.max(1,zn(v,"sides"));
+      return {rows:[[L("Длина поручня","Довжина поручня"), zf(hand)+" "+L("пог. м","пог. м")],[L("Стоек","Стійок"), String(posts)],[L("Балясин","Балясин"), String(bal)]], qty:{m:hand, pcs:posts}, summary:zf(hand)+" "+L("пог. м","пог. м")}; },
+    draw:"railing"},
+  stairs:{icon:"🪜", name:{ru:"Лестница",uk:"Сходи"}, unit:"set", price:9500,
+    fields:[room(), ZF("h","num","Высота этажа (чистовая), мм","Висота поверху (чистова), мм","2850"), ZF("width","num","Ширина марша, мм","Ширина маршу, мм","900"), ZF("riser","num","Желаемый подступенок, мм","Бажаний підсходинок, мм","170"),
+      ZF("slab","num","Перекрытие, мм","Перекриття, мм","200"),
+      ZF("type","choice","Форма","Форма","straight",{opts:[["straight",{ru:"Прямая",uk:"Пряма"}],["l_shape",{ru:"Г-образная",uk:"Г-подібна"}],["u_shape",{ru:"П-образная",uk:"П-подібна"}],["spiral",{ru:"Винтовая",uk:"Гвинтова"}]]})],
+    calc(v){ const h = zn(v,"h"), n = Math.max(1, Math.round(h/Math.max(100,zn(v,"riser")))), r = h/n, g = Math.max(220, 630-2*r), run = (n-1)*g;
+      const warn = r > 200 ? [L("⚠️ Подступенок выше 200 мм — крутая лестница","⚠️ Підсходинок вище 200 мм — круті сходи")] : [];
+      return {rows:[[L("Ступеней","Сходинок"), String(n)],[L("Подступенок","Підсходинок"), zf(r,0)+" "+L("мм","мм")],[L("Проступь","Проступ"), zf(g,0)+" "+L("мм","мм")],[L("Длина марша","Довжина маршу"), zf(run/1000)+" "+L("м","м")]], warn, qty:{pcs:n, set:1, m:run/1000}, summary:n+" "+L("ступеней","сходинок")}; }},
+  slopes:{icon:"📏", name:{ru:"Откосы",uk:"Укоси"}, unit:"m", price:120,
+    fields:[room(), ZF("for","choice","Для","Для","window",{opts:[["window",{ru:"Окна",uk:"Вікна"}],["door",{ru:"Двери",uk:"Дверей"}],["opening",{ru:"Проёма",uk:"Прорізу"}]]}),
+      ZF("w","num","Ширина, мм","Ширина, мм","1450"), ZF("h","num","Высота, мм","Висота, мм","1420"), ZF("d","num","Глубина, мм","Глибина, мм","250"),
+      ZF("sides","choice","Стороны","Сторони","lrt",{opts:[["lrt",{ru:"Лев + прав + верх",uk:"Ліва + права + верх"}],["lrtb",{ru:"Все 4",uk:"Усі 4"}],["lr",{ru:"Только бока",uk:"Лише боки"}]]}),
+      ZF("count","int","Количество","Кількість","1"),
+      ZF("mat","choice","Материал","Матеріал","pvc",{opts:[["pvc",{ru:"ПВХ",uk:"ПВХ"}],["sandwich",{ru:"Сэндвич",uk:"Сендвіч"}],["plaster",{ru:"Штукатурка",uk:"Штукатурка"}],["drywall",{ru:"Гипсокартон",uk:"Гіпсокартон"}],["wood",{ru:"Дерево",uk:"Дерево"}]]})],
+    calc(v){ const w = zn(v,"w"), h = zn(v,"h"), n = Math.max(1, zn(v,"count")), lin = ((v.sides.includes("l") ? h : 0) + (v.sides.includes("r") ? h : 0) + (v.sides.includes("t") ? w : 0) + (v.sides.includes("b") ? w : 0))/1000*n, s = lin*zn(v,"d")/1000;
+      return {rows:[[L("Длина","Довжина"), zf(lin)+" "+L("пог. м","пог. м")],[L("Площадь","Площа"), zf(s)+" м²"]], qty:{m:lin, m2:s, pcs:n}, summary:zf(lin)+" "+L("пог. м","пог. м")}; }},
+  other:{icon:"✏️", name:{ru:"Другое (свой вариант)",uk:"Інше (свій варіант)"}, unit:"pcs", price:250,
+    fields:[room(), ZF("title","text","Что делаем","Що робимо",{ru:"Замена дверного замка",uk:"Заміна дверного замка"}), ZF("w","num","Размер 1, мм","Розмір 1, мм","0"), ZF("h","num","Размер 2, мм","Розмір 2, мм","0"), ZF("count","int","Количество","Кількість","1")],
+    calc(v){ const w = zn(v,"w"), h = zn(v,"h"), n = Math.max(1, zn(v,"count")), rows = [];
+      if(w && h) rows.push([L("Площадь","Площа"), zf(w*h/1e6*n,3)+" м²"]);
+      return {rows, qty:{pcs:n, m2:w*h/1e6*n, m:w/1000*n}, summary:(w && h ? w+" × "+h+" "+L("мм","мм")+" · " : "")+n+" "+L("шт","шт")}; }}
+};
+function zDefaults(kind){ const K = ZKINDS[kind], v = {}; K.fields.forEach(f => { v[f.k] = typeof f.def === "object" ? tx(f.def) : f.def; }); v.price = String(K.price); v.unit = K.unit; v.qty = "1"; v.photos = 0; v.note = ""; return v; }
+function zCalc(kind, v){
+  const K = ZKINDS[kind], r = K.calc.call(K, v), price = zn(v,"price");
+  const q = (v.unit === "hour" || (r.qty[v.unit] == null)) ? zn(v,"qty") : r.qty[v.unit];
+  r.cost = price*q; r.q = q;
+  r.rows.push([L("Стоимость","Вартість"), zf(q)+" "+tx(Z_UNITS[v.unit])+" × "+zf(price)+" "+CUR+" = "+money(Math.round(r.cost*100)/100)]);
+  return r;
+}
+function zSvg(kind, v){
+  const K = ZKINDS[kind], ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 120 90"); svg.setAttribute("width","92"); svg.setAttribute("height","69"); svg.setAttribute("aria-hidden","true");
+  const add = (t, a) => { const e = document.createElementNS(ns,t); for(const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  const C = "#B45309";
+  if(K.draw === "window" || K.draw === "door"){
+    const w = zn(v,"w") || 1000, h = zn(v,"h") || 1000, r = Math.min(104/w, 78/h), W = w*r, H = h*r, x = (120-W)/2, y = (86-H)/2;
+    add("rect",{x,y,width:W,height:H,fill:"#FFF7ED",stroke:C,"stroke-width":2.5});
+    if(K.draw === "door"){ const L2 = v.side === "left"; add("circle",{cx:L2 ? x+W-6 : x+6,cy:y+H*0.52,r:2.6,fill:C}); add("path",{d:L2 ? `M${x+W} ${y+3} L${x+3} ${y+H/2} L${x+W} ${y+H-3}` : `M${x} ${y+3} L${x+W-3} ${y+H/2} L${x} ${y+H-3}`,fill:"none",stroke:C,"stroke-width":1,"stroke-dasharray":"3 2"}); return svg; }
+    const n = Math.max(1, +v.sashes || 1), cw = W/n;
+    for(let i = 0; i < n; i++){
+      const sx = x + i*cw, t = v["c"+(i+1)];
+      if(i) add("line",{x1:sx,y1:y,x2:sx,y2:y+H,stroke:C,"stroke-width":2});
+      const p = 4, X1 = sx+p, X2 = sx+cw-p, Y1 = y+p, Y2 = y+H-p, mx = (X1+X2)/2, my = (Y1+Y2)/2, st = {fill:"none",stroke:C,"stroke-width":1};
+      if(t === "turn" || t === "tilt_turn") add("path",Object.assign({d:`M${X2} ${Y1} L${X1} ${my} L${X2} ${Y2}`},st));
+      if(t === "tilt" || t === "tilt_turn") add("path",Object.assign({d:`M${X1} ${Y2} L${mx} ${Y1} L${X2} ${Y2}`},st));
+      if(t === "slide") add("path",Object.assign({d:`M${X1+3} ${my} L${X2-3} ${my} M${X2-8} ${my-4} L${X2-3} ${my} L${X2-8} ${my+4}`},st));
+      if(t === "fixed"){ add("line",{x1:mx-5,y1:my,x2:mx+5,y2:my,stroke:C,"stroke-width":1}); add("line",{x1:mx,y1:my-5,x2:mx,y2:my+5,stroke:C,"stroke-width":1}); }
+    }
+    return svg;
+  }
+  if(K.draw === "railing"){ const st = v.rail_type === "stair"; add("line",{x1:8,y1:st?78:70,x2:112,y2:st?30:70,stroke:C,"stroke-width":3}); add("line",{x1:8,y1:st?50:30,x2:112,y2:st?6:30,stroke:C,"stroke-width":4}); for(let i=0;i<=8;i++){ const X = 8+i*13; add("line",{x1:X,y1:st?78-i*6:70,x2:X,y2:st?50-i*5.5:30,stroke:C,"stroke-width":i%4===0?3:1.5}); } return svg; }
+  const t = document.createElementNS(ns,"text"); t.setAttribute("x","60"); t.setAttribute("y","58"); t.setAttribute("text-anchor","middle"); t.setAttribute("font-size","38"); t.textContent = K.icon; svg.appendChild(t); return svg;
+}
+
 const ZAMER = {
   icon:"📐", accent:"#B45309", name:{ru:"AYS Замер",uk:"AYS Замір"},
   cta:() => ({href:tgLink(L("AYS Замер","AYS Замір")), text:L("Хочу такое приложение","Хочу такий застосунок")}),
-  TYPES:{win:["🪟",{ru:"Окно",uk:"Вікно"},"m2"], door:["🚪",{ru:"Дверь",uk:"Двері"},"pcs"], rail:["🛡️",{ru:"Перила",uk:"Поручні"},"m"], lock:["🔐",{ru:"Замок",uk:"Замок"},"pcs"], own:["✏️",{ru:"Свой вариант",uk:"Свій варіант"},"pcs"]},
   init(){
-    return {screen:"list", cur:null, form:null, modal:null,
-      prices:{win:450, door:1200, rail:350, lock:250, own:200},
-      objects:[{id:id(), client:{ru:"Ковальский",uk:"Ковальський"}, addr:{ru:"ул. Липовая, 4",uk:"вул. Липова, 4"}, items:[
-        {id:id(), type:"win", w:1200, hgt:1400, qty:2, note:{ru:"Кухня, с проветриванием",uk:"Кухня, з провітрюванням"}, photos:3},
-        {id:id(), type:"door", w:900, hgt:2050, qty:1, note:{ru:"Входная, замок справа",uk:"Вхідні, замок праворуч"}, photos:2}]}],
+    const w1 = Object.assign(zDefaults("window"), {room:"kitchen", count:"2", note:L("С проветриванием","З провітрюванням"), photos:3});
+    const d1 = Object.assign(zDefaults("door"), {room:"hall", door_type:"entrance", w:"960", h:"2070", wall:"250", photos:2});
+    const s1 = Object.assign(zDefaults("slopes"), {room:"kitchen", count:"2", photos:1});
+    return {screen:"list", cur:null, kind:null, form:null, modal:null, doc:"offer",
+      objects:[{id:id(), client:{ru:"Ковальский",uk:"Ковальський"}, addr:{ru:"ул. Липовая, 4",uk:"вул. Липова, 4"},
+        items:[{id:id(), kind:"window", v:w1},{id:id(), kind:"door", v:d1},{id:id(), kind:"slopes", v:s1}]}],
       newObj:{client:"", addr:""}};
   },
-  title(A){ if(A.screen === "obj") return tx(A.cur.client); if(A.screen === "item") return L("Новый замер","Новий замір"); if(A.screen === "prices") return L("Мои цены","Мої ціни"); return L("Объекты","Об’єкти"); },
+  title(A){
+    if(A.screen === "obj") return tx(A.cur.client);
+    if(A.screen === "kinds") return L("Что замеряем?","Що міряємо?");
+    if(A.screen === "item") return ZKINDS[A.kind].icon+" "+tx(ZKINDS[A.kind].name);
+    return L("Объекты","Об’єкти");
+  },
   topBtn(A, R){
-    if(A.screen === "list") return h("button",{type:"button",class:"ib",title:L("Цены","Ціни"),onclick:()=>{ A.screen="prices"; R(); },text:"⚙️"});
-    return h("button",{type:"button",class:"ib",onclick:()=>{ A.screen = A.screen === "item" ? "obj" : "list"; R(); },text:"‹ "+L("Назад","Назад")});
+    if(A.screen === "list") return null;
+    const back = {obj:"list", kinds:"obj", item:"kinds"}[A.screen];
+    return h("button",{type:"button",class:"ib",onclick:()=>{ A.screen = back; R(); },text:"‹ "+L("Назад","Назад")});
   },
-  area(it){ return it.w * it.hgt / 1e6; },
-  lineSum(A, it){ const u = this.TYPES[it.type][2]; const base = u === "m2" ? this.area(it) * A.prices[it.type] : u === "m" ? (it.w/1000) * A.prices[it.type] : A.prices[it.type]; return Math.round(base * it.qty); },
-  sizeText(it){ const u = this.TYPES[it.type][2]; return u === "m" ? (it.w/1000).toLocaleString(loc())+" "+L("м","м") : it.w+" × "+it.hgt+" "+L("мм","мм"); },
-  drawing(it){
-    const u = this.TYPES[it.type][2];
-    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox","0 0 120 90"); svg.setAttribute("width","84"); svg.setAttribute("height","63");
-    const add = (t, a) => { const e = document.createElementNS(ns, t); for(const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
-    if(u === "m"){ add("line",{x1:8,y1:70,x2:112,y2:70,stroke:"#B45309","stroke-width":4}); for(let x=14;x<=106;x+=13) add("line",{x1:x,y1:30,x2:x,y2:70,stroke:"#B45309","stroke-width":2}); add("line",{x1:8,y1:30,x2:112,y2:30,stroke:"#B45309","stroke-width":5}); }
-    else {
-      const r = Math.min(100/it.w, 74/it.hgt) || .05, w = Math.max(24, it.w*r), hh = Math.max(24, it.hgt*r), x = (120-w)/2, y = (84-hh)/2;
-      add("rect",{x,y,width:w,height:hh,fill:"#FFF7ED",stroke:"#B45309","stroke-width":2.5,rx:2});
-      if(it.type === "win") add("line",{x1:x+w/2,y1:y,x2:x+w/2,y2:y+hh,stroke:"#B45309","stroke-width":2});
-      if(it.type === "door" || it.type === "lock") add("circle",{cx:x+w-7,cy:y+hh/2,r:3,fill:"#B45309"});
-    }
-    return svg;
-  },
+  total(o){ return o.items.reduce((s, it) => s + zCalc(it.kind, it.v).cost, 0); },
   view(A, R){
-    if(A.screen === "prices") return this.pricesView(A, R);
+    if(A.screen === "kinds") return this.kindsView(A, R);
     if(A.screen === "item") return this.itemView(A, R);
     if(A.screen === "obj") return this.objView(A, R);
     const addObj = () => {
-      if(A.objects.length >= 2) return toast(L("В бесплатной версии — 2 активных объекта. В Pro — без ограничений.","У безкоштовній версії — 2 активні об’єкти. У Pro — без обмежень."));
+      if(A.objects.length >= 2) return toast(L("Бесплатно — 2 активных объекта. В Pro — без ограничений.","Безкоштовно — 2 активні об’єкти. У Pro — без обмежень."));
       const c = A.newObj.client.trim(); if(!c) return toast(L("Укажите клиента","Вкажіть клієнта"));
       const o = {id:id(), client:c, addr:A.newObj.addr.trim(), items:[]}; A.objects.unshift(o); A.newObj = {client:"", addr:""}; A.cur = o; A.screen = "obj"; R();
     };
     return [
       ...A.objects.map(o => h("button",{type:"button",class:"card tap",onclick:()=>{ A.cur = o; A.screen = "obj"; R(); }},
-        h("div",{class:"row sp"}, h("b",{text:"📍 "+tx(o.client)}), h("span",{class:"badge ac",text:o.items.length+" "+L("поз.","поз.")})),
+        h("div",{class:"row sp"}, h("b",{text:"📍 "+tx(o.client)}), h("span",{class:"badge ac",text:L("замеров: ","замірів: ")+o.items.length})),
         h("span",{class:"sub",text:tx(o.addr) || "—"}),
-        h("span",{class:"sub",text:L("Сумма: ","Сума: ")+money(o.items.reduce((s, it) => s + this.lineSum(A, it), 0))}))),
+        h("span",{class:"sub",text:L("Сумма: ","Сума: ")+money(Math.round(this.total(o)))}))),
       h("div",{class:"card"},
         h("p",{class:"h2",text:L("Новый объект","Новий об’єкт")}),
         h("input",{class:"in",placeholder:L("Клиент","Клієнт"),value:A.newObj.client,oninput:keep(A.newObj,"client")}),
         h("input",{class:"in",placeholder:L("Адрес","Адреса"),value:A.newObj.addr,oninput:keep(A.newObj,"addr")}),
         h("button",{type:"button",class:"btn full",onclick:addObj,text:L("Создать объект","Створити об’єкт")}),
-        h("p",{class:"sub",text:L("Бесплатно — 2 активных объекта, в Pro — без ограничений.","Безкоштовно — 2 активні об’єкти, у Pro — без обмежень.")}))];
+        h("p",{class:"sub",text:L("Бесплатно — 2 активных объекта. Pro — без лимитов и рекламы, логотип фирмы в PDF.","Безкоштовно — 2 активні об’єкти. Pro — без лімітів і реклами, логотип фірми в PDF.")}))];
   },
   objView(A, R){
-    const o = A.cur, total = o.items.reduce((s, it) => s + this.lineSum(A, it), 0);
+    const o = A.cur;
     return [
-      h("div",{class:"card"}, h("span",{class:"sub",text:"📍 "+(tx(o.addr) || "—")}), h("div",{class:"row sp"}, h("span",{class:"sub",text:L("Итого по смете","Разом за кошторисом")}), h("b",{text:money(total)}))),
-      ...(o.items.length ? o.items.map(it => { const T = this.TYPES[it.type]; return h("div",{class:"card"},
-        h("div",{class:"row"}, this.drawing(it),
-          h("div",{class:"grow"}, h("b",{text:T[0]+" "+(it.type === "own" ? tx(it.custom) : tx(T[1]))+" × "+it.qty}),
-            h("div",{class:"sub",text:this.sizeText(it)}), tx(it.note) ? h("div",{class:"sub",text:tx(it.note)}) : null,
-            h("div",{class:"sub",text:"📷 "+it.photos+" · "+money(this.lineSum(A, it))})))); }) :
-        [h("p",{class:"empty",text:L("Замеров пока нет — добавьте первый.","Замірів поки немає — додайте перший.")})]),
+      h("div",{class:"card"}, h("span",{class:"sub",text:"📍 "+(tx(o.addr) || "—")}), h("div",{class:"row sp"}, h("span",{class:"sub",text:L("Итого","Разом")}), h("b",{text:money(Math.round(this.total(o)))}))),
+      ...(o.items.length ? o.items.map(it => { const K = ZKINDS[it.kind], r = zCalc(it.kind, it.v), rm = ZROOMS.find(x => x[0] === it.v.room);
+        return h("div",{class:"card"}, h("div",{class:"row"}, zSvg(it.kind, it.v),
+          h("div",{class:"grow"}, h("b",{text:K.icon+" "+(it.kind === "other" ? tx(it.v.title) : tx(K.name))}),
+            h("div",{class:"sub",text:(rm ? tx(rm[1])+" · " : "")+r.summary}),
+            tx(it.v.note) ? h("div",{class:"sub",text:tx(it.v.note)}) : null,
+            h("div",{class:"sub",text:"📷 "+it.v.photos+" · "+money(Math.round(r.cost))})))); }) :
+        [h("p",{class:"empty",text:L("Замеров пока нет — нажмите «+ Замер».","Замірів поки немає — натисніть «+ Замір».")})]),
       h("div",{class:"row"},
-        h("button",{type:"button",class:"btn grow",onclick:()=>{ A.form = {type:"win", w:"1200", hgt:"1400", qty:"1", note:"", custom:"", photos:0}; A.screen = "item"; R(); },text:L("+ Замер","+ Замір")}),
-        h("button",{type:"button",class:"btn ghost grow",disabled:!o.items.length,onclick:()=>{ A.modal = "pdf"; R(); },text:L("📄 Предложение PDF","📄 Пропозиція PDF")}))];
+        h("button",{type:"button",class:"btn grow",onclick:()=>{ A.screen = "kinds"; R(); },text:L("+ Замер","+ Замір")}),
+        h("button",{type:"button",class:"btn ghost grow",disabled:!o.items.length,onclick:()=>{ A.modal = "pdf"; R(); },text:"📄 PDF"}))];
+  },
+  kindsView(A, R){
+    return [h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
+      Object.keys(ZKINDS).map(k => h("button",{type:"button",class:"card tap",style:"justify-items:center;text-align:center;padding:14px 8px",
+        onclick:()=>{ A.kind = k; A.form = zDefaults(k); A.screen = "item"; R(); }},
+        h("span",{style:"font-size:28px;line-height:1",text:ZKINDS[k].icon}), h("b",{style:"font-size:14px",text:tx(ZKINDS[k].name)})))),
+      h("p",{class:"sub",text:L("Для нестандартного заказа (замок, ремонт и т. п.) — «Другое (свой вариант)».","Для нестандартного замовлення (замок, ремонт тощо) — «Інше (свій варіант)».")})];
   },
   itemView(A, R){
-    const f = A.form, u = this.TYPES[f.type][2];
+    const K = ZKINDS[A.kind], f = A.form;
+    const sketch = h("div",{style:"display:flex;justify-content:center"}), res = h("div");
+    const upd = () => {
+      let r; try{ r = zCalc(A.kind, f); }catch(e){ r = {rows:[]}; }
+      res.replaceChildren(...r.rows.map(([a, b]) => h("div",{class:"row sp",style:"font-size:14px"}, h("span",{class:"sub",text:a}), h("b",{style:"text-align:right",text:b}))), ...(r.warn || []).map(w => h("div",{class:"note",text:w})));
+      if(K.draw) sketch.replaceChildren(zSvg(A.kind, f));
+    };
+    const inp = fd => {
+      if(fd.type === "choice") return h("select",{class:"in",onchange:e=>{ f[fd.k] = e.target.value; R(); }}, fd.opts.map(([val, lb]) => h("option",{value:val,selected:f[fd.k] === val,text:tx(lb)})));
+      return h("input",{class:"in",type:fd.type === "text" ? "text" : "number",inputmode:fd.type === "int" ? "numeric" : fd.type === "num" ? "decimal" : null,value:f[fd.k],
+        oninput:e=>{ f[fd.k] = e.target.value; upd(); }});
+    };
     const save = () => {
-      const w = parseInt(f.w, 10), hg = parseInt(f.hgt, 10), q = Math.max(1, parseInt(f.qty, 10) || 1);
-      if(u === "m" ? !(w > 0) : !(w > 0 && hg > 0)) return toast(L("Укажите размеры","Вкажіть розміри"));
-      if(f.type === "own" && !f.custom.trim()) return toast(L("Опишите, что делаем","Опишіть, що робимо"));
-      A.cur.items.push({id:id(), type:f.type, w, hgt:hg || 0, qty:q, note:f.note.trim(), custom:f.custom.trim(), photos:f.photos});
-      A.screen = "obj"; R(); toast(L("Замер сохранён","Замір збережено"));
+      if(A.kind !== "other" && ["w","h","a","b","length"].some(k => K.fields.some(fd => fd.k === k) && !(zn(f,k) > 0))) return toast(L("Заполните размеры","Заповніть розміри"));
+      if(A.kind === "other" && !String(f.title || "").trim()) return toast(L("Опишите, что делаем","Опишіть, що робимо"));
+      A.cur.items.push({id:id(), kind:A.kind, v:Object.assign({}, f)}); A.screen = "obj"; R(); toast(L("Замер сохранён","Замір збережено"));
     };
     const colors = ["#F59E0B","#0EA5E9","#10B981","#8B5CF6","#EF4444","#64748B"];
-    return [h("div",{class:"card"},
-      ...field(L("Что меряем","Що міряємо"), h("div",{class:"chips"}, Object.keys(this.TYPES).map(k => chip(this.TYPES[k][0]+" "+tx(this.TYPES[k][1]), f.type===k, ()=>{ f.type = k; if(k === "rail"){ f.w = "3000"; } R(); })))),
-      f.type === "own" ? field(L("Свой вариант","Свій варіант"), h("input",{class:"in",placeholder:L("Например: замена дверного замка","Наприклад: заміна дверного замка"),value:f.custom,oninput:keep(f,"custom")})) : null,
-      ...field(u === "m" ? L("Длина, мм","Довжина, мм") : L("Ширина, мм","Ширина, мм"), h("input",{class:"in",type:"number",inputmode:"numeric",value:f.w,oninput:keep(f,"w")})),
-      u === "m" ? null : field(L("Высота, мм","Висота, мм"), h("input",{class:"in",type:"number",inputmode:"numeric",value:f.hgt,oninput:keep(f,"hgt")})),
-      ...field(L("Количество","Кількість"), h("input",{class:"in",type:"number",inputmode:"numeric",value:f.qty,oninput:keep(f,"qty")})),
-      ...field(L("Заметка","Нотатка"), h("textarea",{class:"in",rows:"2",placeholder:L("Особенности, пожелания клиента","Особливості, побажання клієнта"),oninput:keep(f,"note")}, f.note)),
-      ...field(L("Фото — без ограничений","Фото — без обмежень"), h("div",{class:"thumbs"},
-        Array.from({length:f.photos}, (_, i) => h("i",{style:"background:"+colors[i % colors.length],text:"📷"})),
-        h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ f.photos++; R(); },text:L("+ Фото","+ Фото")}))),
-      h("button",{type:"button",class:"btn full",onclick:save,text:L("Сохранить замер","Зберегти замір")}))];
-  },
-  pricesView(A, R){
-    const unit = u => u === "m2" ? L("за м²","за м²") : u === "m" ? L("за пог. м","за пог. м") : L("за шт.","за шт.");
-    return [h("div",{class:"card"},
-      h("p",{class:"sub",text:L("Цены мастера. Из них приложение само считает предложение клиенту.","Ціни майстра. З них застосунок сам рахує пропозицію клієнту.")}),
-      ...Object.keys(this.TYPES).map(k => h("div",{class:"chk"},
-        h("span",{class:"grow",text:this.TYPES[k][0]+" "+tx(this.TYPES[k][1])+" · "+unit(this.TYPES[k][2])}),
-        h("input",{class:"in",style:"width:96px",type:"number",inputmode:"numeric",value:String(A.prices[k]),oninput:e=>{ A.prices[k] = Math.max(0, parseFloat(e.target.value) || 0); }}))))];
+    const card = h("div",{class:"card"},
+      K.draw ? sketch : null,
+      ...K.fields.filter(fd => !fd.show || fd.show(f)).map(fd => [h("div",{class:"lbl",text:tx(fd.lbl)}), inp(fd)]),
+      h("div",{class:"lbl",text:L("Цена, ","Ціна, ")+CUR+L(" за единицу"," за одиницю")}), h("input",{class:"in",type:"number",inputmode:"decimal",value:f.price,oninput:e=>{ f.price = e.target.value; upd(); }}),
+      h("div",{class:"lbl",text:L("Единица цены","Одиниця ціни")}),
+      h("div",{class:"chips"}, Object.keys(Z_UNITS).map(u => chip(tx(Z_UNITS[u]), f.unit === u, ()=>{ f.unit = u; R(); }))),
+      (f.unit === "hour" || f.unit === "set" || f.unit === "m3") ? [h("div",{class:"lbl",text:L("Количество (","Кількість (")+tx(Z_UNITS[f.unit])+")"}), h("input",{class:"in",type:"number",inputmode:"decimal",value:f.qty,oninput:e=>{ f.qty = e.target.value; upd(); }})] : null,
+      h("div",{class:"lbl",text:L("Примечание","Примітка")}), h("textarea",{class:"in",rows:"2",oninput:e=>{ f.note = e.target.value; }}, f.note),
+      h("div",{class:"lbl",text:L("Фото — без ограничений","Фото — без обмежень")}),
+      h("div",{class:"thumbs"}, Array.from({length:f.photos}, (_, i) => h("i",{style:"background:"+colors[i % colors.length],text:"📷"})),
+        h("button",{type:"button",class:"btn ghost sm",onclick:()=>{ f.photos++; R(); },text:L("+ Фото","+ Фото")})),
+      h("div",{class:"row"}, h("button",{type:"button",class:"btn ghost",onclick:()=>toast(L("В приложении: «ширина 1450 высота 1420 количество 2»","У застосунку: «ширина 1450 висота 1420 кількість 2»")),text:"🎤"}),
+        h("button",{type:"button",class:"btn grow",onclick:save,text:L("Сохранить замер","Зберегти замір")})));
+    upd();
+    return [h("div",{class:"card",style:"gap:4px"}, h("b",{text:L("Расчёт","Розрахунок")}), res), card];
   },
   modal(A, R){
     if(A.modal !== "pdf") return null;
-    const o = A.cur, total = o.items.reduce((s, it) => s + this.lineSum(A, it), 0);
+    const o = A.cur, offer = A.doc === "offer";
     const d = new Intl.DateTimeFormat(loc(), {day:"numeric", month:"long", year:"numeric"}).format(new Date());
+    const nm = it => it.kind === "other" ? tx(it.v.title) : tx(ZKINDS[it.kind].name);
     return h("div",{class:"modal",onclick:e=>{ if(e.target.classList.contains("modal")){ A.modal = null; R(); } }},
       h("div",{class:"sheet"},
+        h("div",{class:"chips"}, chip(L("Коммерческое предложение","Комерційна пропозиція"), offer, ()=>{ A.doc = "offer"; R(); }), chip(L("Лист замера","Лист заміру"), !offer, ()=>{ A.doc = "sheet"; R(); })),
         h("div",{class:"paper"},
-          h("div",{class:"row sp"}, h("b",{text:L("Коммерческое предложение","Комерційна пропозиція")}), h("span",{class:"sub",text:d})),
+          h("div",{class:"row sp"}, h("b",{text:offer ? L("Коммерческое предложение","Комерційна пропозиція") : L("Лист замера","Лист заміру")}), h("span",{class:"sub",text:d})),
           h("div",{text:L("Клиент: ","Клієнт: ")+tx(o.client)+(tx(o.addr) ? ", "+tx(o.addr) : "")}),
-          h("table",null,
-            h("tr",null, h("th",{text:L("Позиция","Позиція")}), h("th",{text:L("Размер","Розмір")}), h("th",{class:"r",text:L("Сумма","Сума")})),
-            o.items.map(it => h("tr",null, h("td",{text:(it.type === "own" ? tx(it.custom) : tx(this.TYPES[it.type][1]))+" × "+it.qty}), h("td",{text:this.sizeText(it)}), h("td",{class:"r",text:money(this.lineSum(A, it))}))),
-            h("tr",null, h("th",{text:L("Итого","Разом")}), h("th"), h("th",{class:"r",text:money(total)}))),
-          h("span",{class:"sub",text:L("Фото и чертежи прикладываются к PDF.","Фото і креслення додаються до PDF.")})),
+          offer ? h("table",null,
+            h("tr",null, h("th",{text:L("Позиция","Позиція")}), h("th",{text:L("Кол-во","К-сть")}), h("th",{class:"r",text:L("Сумма","Сума")})),
+            o.items.map(it => { const r = zCalc(it.kind, it.v); return h("tr",null, h("td",{text:ZKINDS[it.kind].icon+" "+nm(it)}), h("td",{text:zf(r.q)+" "+tx(Z_UNITS[it.v.unit])}), h("td",{class:"r",text:money(Math.round(r.cost))})); }),
+            h("tr",null, h("th",{text:L("Итого","Разом")}), h("th"), h("th",{class:"r",text:money(Math.round(this.total(o)))}))) :
+          o.items.map((it, i) => { const r = zCalc(it.kind, it.v); return h("div",{style:"border-top:1px solid #E5E7EB;padding-top:6px;display:grid;gap:2px"},
+            h("b",{text:(i+1)+". "+ZKINDS[it.kind].icon+" "+nm(it)}), h("span",{class:"sub",text:r.summary}),
+            r.rows.slice(0,-1).map(([a, b]) => h("span",{class:"sub",text:a+": "+b}))); }),
+          h("span",{class:"sub",text:L("Эскизы и фото — в PDF. Подписи: замерщик / клиент.","Ескізи та фото — у PDF. Підписи: замірник / клієнт.")}),
+          h("span",{class:"sub",style:"font-size:11px",text:L("Сделано в AYS Замер (в Pro — без пометки, с логотипом фирмы)","Зроблено в AYS Замір (у Pro — без позначки, з логотипом фірми)")})),
         h("div",{class:"row"},
-          h("button",{type:"button",class:"btn grow",onclick:()=>toast(L("В приложении PDF уходит клиенту в Telegram, WhatsApp или почту","У застосунку PDF іде клієнту в Telegram, WhatsApp або пошту")),text:L("Отправить клиенту","Надіслати клієнту")}),
+          h("button",{type:"button",class:"btn grow",onclick:()=>toast(L("В приложении PDF уходит клиенту: Telegram, WhatsApp, почта","У застосунку PDF іде клієнту: Telegram, WhatsApp, пошта")),text:L("Поделиться","Поділитися")}),
           h("button",{type:"button",class:"btn ghost",onclick:()=>{ A.modal = null; R(); },text:L("Закрыть","Закрити")}))));
   }
 };
-
 /* =========================================================
    JOBRADAR
    ========================================================= */
@@ -601,6 +746,13 @@ function render(){
     h("div",{class:"stage"}, device),
     h("div",{class:"cta"}, h("a",{href:cta.href,target:"_blank",rel:"noopener",text:cta.text+" →"})));
   body.scrollTop = keepScroll;
+  // клавиатура телефона: поле ввода поднимаем в верх видимой части
+  body.addEventListener("focusin", e => {
+    if(!e.target.matches("input,textarea")) return;
+    body.classList.add("typing");
+    setTimeout(() => { const b = body.getBoundingClientRect(), r = e.target.getBoundingClientRect(); body.scrollTop += r.top - b.top - 12; }, 250);
+  });
+  body.addEventListener("focusout", () => setTimeout(() => { if(!body.contains(document.activeElement) || !document.activeElement.matches("input,textarea")) body.classList.remove("typing"); }, 100));
 }
 render();
 })();
