@@ -4,6 +4,6 @@
 
 **Боты для записи:** `bot.html?niche=beauty | barber | massage | nails | bakery | auto`
 **Приложения:** `app.html?app=ayslife | zamer | jobradar | database`
-**Язык:** `&lang=ru | uk | pl | en | de` (по умолчанию русский)
+**Язык:** переключатель RU · UA · PL · EN · DE в каждом демо. Сначала открывается язык браузера посетителя, выбор запоминается для всех демо. Можно задать и в ссылке: `&lang=pl`.
 
 Пример: https://ayssoft2000.github.io/ays-demos/bot.html?niche=massage&lang=uk

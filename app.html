@@ -108,7 +108,16 @@ const TRX = {"Скачать AYS Life для Android":["Pobierz AYS Life na Andr
 const TRI = {pl:0, en:1, de:2};
 const trx = ru => (TRI[lang] != null && TRX[ru]) ? TRX[ru][TRI[lang]] : ru;
 const pickLang = v => { v = (v || "").toLowerCase(); if(v === "ua") v = "uk"; return LOCALES[v] ? v : "ru"; };
-let lang = pickLang(P.get("lang"));
+const LS_LANG = "ays-demo-lang";
+function startLang(){
+  if(P.get("lang")) return pickLang(P.get("lang"));
+  try{ const s = localStorage.getItem(LS_LANG); if(s && LOCALES[s]) return s; }catch(e){}
+  const nav = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0,2).toLowerCase());
+  for(const n of nav){ if(n === "ua") return "uk"; if(LOCALES[n]) return n; }
+  return "ru";
+}
+const saveLang = l => { try{ localStorage.setItem(LS_LANG, l); }catch(e){} };
+let lang = startLang();
 const L = (ru, uk) => lang === "ru" ? ru : lang === "uk" ? uk : trx(ru);
 const tx = v => (v && typeof v === "object") ? (v[lang] || (TRI[lang] != null ? trx(v.ru) : v.ru)) : (v == null ? "" : String(v));
 const loc = () => LOCALES[lang];
@@ -750,7 +759,7 @@ function render(){
     h("div",{class:"bar"},
       h("div",{class:"title"}, h("span",{"aria-hidden":"true",text:X.icon}), h("span",{class:"nm",text:tx(X.name)}), h("span",{class:"pill",text:L("Демо","Демо")})),
       h("div",{class:"seg",role:"group","aria-label":L("Язык","Мова")},
-        LANGS.map(([k, lb]) => h("button",{type:"button","aria-pressed":lang === k ? "true" : "false",onclick:()=>{ lang = k; render(); },text:lb})))),
+        LANGS.map(([k, lb]) => h("button",{type:"button","aria-pressed":lang === k ? "true" : "false",onclick:()=>{ lang = k; saveLang(k); render(); },text:lb})))),
     h("div",{class:"stage"}, device),
     h("div",{class:"cta"}, h("a",{href:cta.href,target:"_blank",rel:"noopener",text:cta.text+" →"})));
   body.scrollTop = keepScroll;

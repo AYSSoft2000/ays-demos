@@ -3,13 +3,30 @@
 <title>AYS Soft — демо ботов и приложений</title>
 <style>body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#13202A;background:#F6F8FA}
 .w{max-width:720px;margin:0 auto;padding:24px 16px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#fff;border:1px solid #DCE3EA;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 10px;border-radius:999px;font:600 13.5px system-ui,sans-serif;color:#64748B;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#13202A;color:#fff}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 a{display:block;background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none;font-weight:600}
 a:hover{border-color:#1747C9}p{color:#64748B;margin:0}</style></head>
-<body><div class="w"><h1>AYS Soft</h1><p>Демо Telegram-ботов и приложений. Всё работает прямо в браузере.</p>
-<h2>🤖 Боты для записи</h2><div class="g">
-<a href="bot.html?niche=beauty">💇‍♀️ Салон красоты</a><a href="bot.html?niche=barber">💈 Барбершоп</a><a href="bot.html?niche=massage">💆 Массаж</a>
-<a href="bot.html?niche=nails">💅 Маникюр</a><a href="bot.html?niche=bakery">🎂 Кондитерская</a><a href="bot.html?niche=auto">🔧 Автосервис</a></div>
-<h2>📱 Приложения</h2><div class="g">
-<a href="app.html?app=ayslife">🌳 AYS Life</a><a href="app.html?app=zamer">📐 AYS Замер</a><a href="app.html?app=jobradar">📡 JobRadar</a><a href="app.html?app=database">🗂️ AYS Database</a></div>
-</div></body></html>
+<body><div class="w"><div class="top"><h1>AYS Soft</h1><div class="seg" id="langs"></div></div><p id="sub"></p>
+<h2 id="hb"></h2><div class="g" id="bots"></div><h2 id="ha"></h2><div class="g" id="apps"></div></div>
+<script>
+(function(){
+const T={ru:["Демо Telegram-ботов и приложений. Всё работает прямо в браузере.","🤖 Боты для записи","📱 Приложения",["💇‍♀️ Салон красоты","💈 Барбершоп","💆 Массаж","💅 Маникюр","🎂 Кондитерская","🔧 Автосервис"],"AYS Замер"],
+uk:["Демо Telegram-ботів і застосунків. Усе працює просто в браузері.","🤖 Боти для запису","📱 Застосунки",["💇‍♀️ Салон краси","💈 Барбершоп","💆 Масаж","💅 Манікюр","🎂 Кондитерська","🔧 Автосервіс"],"AYS Замір"],
+pl:["Demo botów Telegram i aplikacji. Wszystko działa w przeglądarce.","🤖 Boty do zapisów","📱 Aplikacje",["💇‍♀️ Salon urody","💈 Barber shop","💆 Masaż","💅 Manicure","🎂 Cukiernia","🔧 Warsztat"],"AYS Pomiar"],
+en:["Demos of Telegram bots and apps. Everything runs right in the browser.","🤖 Booking bots","📱 Apps",["💇‍♀️ Beauty salon","💈 Barbershop","💆 Massage","💅 Nails","🎂 Bakery","🔧 Car service"],"AYS Measure"],
+de:["Demos von Telegram-Bots und Apps. Alles läuft direkt im Browser.","🤖 Buchungs-Bots","📱 Apps",["💇‍♀️ Kosmetikstudio","💈 Barbershop","💆 Massage","💅 Nagelstudio","🎂 Konditorei","🔧 Autowerkstatt"],"AYS Aufmaß"]};
+const L=[["ru","RU"],["uk","UA"],["pl","PL"],["en","EN"],["de","DE"]], N=["beauty","barber","massage","nails","bakery","auto"];
+let lang; try{ lang=localStorage.getItem("ays-demo-lang"); }catch(e){}
+if(!T[lang]){ lang="ru"; for(const x of (navigator.languages||[navigator.language||""])){ let n=String(x).slice(0,2).toLowerCase(); if(n==="ua") n="uk"; if(T[n]){ lang=n; break; } } }
+function r(){ const t=T[lang]; document.documentElement.lang=lang;
+  sub.textContent=t[0]; hb.textContent=t[1]; ha.textContent=t[2];
+  langs.innerHTML=""; L.forEach(([k,l])=>{ const b=document.createElement("button"); b.textContent=l; b.setAttribute("aria-pressed",k===lang); b.onclick=()=>{ lang=k; try{ localStorage.setItem("ays-demo-lang",k); }catch(e){} r(); }; langs.append(b); });
+  bots.innerHTML=N.map((n,i)=>`<a href="bot.html?niche=${n}">${t[3][i]}</a>`).join("");
+  apps.innerHTML=`<a href="app.html?app=ayslife">🌳 AYS Life</a><a href="app.html?app=zamer">📐 ${t[4]}</a><a href="app.html?app=jobradar">📡 JobRadar</a><a href="app.html?app=database">🗂️ AYS Database</a>`; }
+r();
+})();
+</script></body></html>

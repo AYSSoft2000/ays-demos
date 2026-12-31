@@ -349,7 +349,16 @@ const TRX = {"Скачать AYS Life для Android":["Pobierz AYS Life na Andr
 const TRI = {pl:0, en:1, de:2};
 const trx = ru => (TRI[lang] != null && TRX[ru]) ? TRX[ru][TRI[lang]] : ru;
 const pickLang = v => { v = (v || "").toLowerCase(); if(v === "ua") v = "uk"; return LOCALES[v] ? v : "ru"; };
-let lang = pickLang(P.get("lang"));
+const LS_LANG = "ays-demo-lang";
+function startLang(){
+  if(P.get("lang")) return pickLang(P.get("lang"));
+  try{ const s = localStorage.getItem(LS_LANG); if(s && LOCALES[s]) return s; }catch(e){}
+  const nav = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0,2).toLowerCase());
+  for(const n of nav){ if(n === "ua") return "uk"; if(LOCALES[n]) return n; }
+  return "ru";
+}
+const saveLang = l => { try{ localStorage.setItem(LS_LANG, l); }catch(e){} };
+let lang = startLang();
 if(/^#[0-9a-fA-F]{6}$/.test(N.accent || "")) document.documentElement.style.setProperty("--accent", N.accent);
 
 const T = (k, v) => {
@@ -654,7 +663,7 @@ function render(){
     h("div",{class:"stage"}, S.tab === "client" ? chatView() : ownerView()),
     h("div",{class:"cta"}, h("a",{href:ctaHref,target:"_blank",rel:"noopener",text:T("cta")+" →"})));
 }
-function setLang(l){ if(l === lang) return; lang = l; start(); render(); }
+function setLang(l){ if(l === lang) return; lang = l; saveLang(l); start(); render(); }
 
 start();
 render();
