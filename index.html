@@ -1,30 +1,42 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AYS Soft — демо ботов и приложений</title>
+<title>AYS Soft — приложения, программы и боты</title>
 <link rel="icon" href="favicon.ico">
 <style>
 :root{--bg:#010713;--card:#07111F;--line:#15243B;--ink:#E6EEF9;--muted:#93A4C3;--c1:#4fdcff;--c2:#0cb8fb;--c3:#0a86dc}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:radial-gradient(70% 40% at 90% 0%,rgba(12,184,251,.18),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(10,134,220,.15),transparent 70%),var(--bg)}
-.w{max-width:880px;margin:0 auto;padding:22px 16px 40px}
+.w{max-width:960px;margin:0 auto;padding:22px 16px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{height:46px;width:auto;display:block}
 .seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;padding:6px 10px;border-radius:999px;font:700 13px system-ui,sans-serif;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--c1),var(--c3));color:var(--bg)}
-.hero{margin:34px 0 8px}
+.hero{margin:30px 0 6px}
 .hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,40px);line-height:1.1;letter-spacing:-.01em;
   background:linear-gradient(135deg,#fff 30%,var(--c1));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{margin:0;color:var(--muted);max-width:56ch}
-h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+.hero p{margin:0;color:var(--muted);max-width:60ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 4px}
+.tabs button{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-radius:999px;padding:7px 14px;font:700 13.5px system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-pressed="true"]{border-color:var(--c2);color:var(--ink);background:rgba(12,184,251,.12)}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);margin:28px 0 10px;display:flex;align-items:center;gap:10px}
 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--c3),transparent)}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-a.c{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:14px 16px;color:inherit;text-decoration:none;font-weight:700;transition:border-color .15s,transform .15s,box-shadow .15s}
-a.c:hover{border-color:var(--c2);transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(12,184,251,.7)}
-a.c .i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(12,184,251,.1);border:1px solid rgba(12,184,251,.25);flex:none}
-a.c small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.c{display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:border-color .15s,box-shadow .15s}
+.c:hover{border-color:#1F3A5C;box-shadow:0 12px 28px -18px rgba(12,184,251,.6)}
+.hd{display:flex;gap:12px;align-items:flex-start}
+.i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(12,184,251,.1);border:1px solid rgba(12,184,251,.25);flex:none}
+.t{font-weight:800;line-height:1.25}
+.d{color:var(--muted);font-size:14px;line-height:1.45}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.tag.demo{border-color:rgba(79,220,255,.5);color:var(--c1)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.acts a{font-size:13.5px;font-weight:700;text-decoration:none;border-radius:10px;padding:8px 12px}
+.acts a.p{background:linear-gradient(135deg,#22ccff,var(--c3));color:#fff}
+.acts a.s{border:1px solid var(--line);color:var(--ink)}
+.acts a.s:hover{border-color:var(--c2)}
 .cta{margin-top:34px;text-align:center}
 .cta a{display:inline-block;text-decoration:none;color:#fff;font-weight:800;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#22ccff,var(--c3));box-shadow:0 12px 30px -12px rgba(12,184,251,.8)}
 footer{margin-top:36px;text-align:center;color:#5B6B8A;font-size:13px}
@@ -32,44 +44,127 @@ footer{margin-top:36px;text-align:center;color:#5B6B8A;font-size:13px}
 <body><div class="w">
 <div class="top"><img class="logo" src="assets/logo.svg" alt="AYS Soft"><div class="seg" id="langs"></div></div>
 <div class="hero"><h1 id="h1"></h1><p id="sub"></p></div>
-<h2 id="hb"></h2><div class="g" id="bots"></div>
-<h2 id="ha"></h2><div class="g" id="apps"></div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
 <div class="cta"><a id="cta" target="_blank" rel="noopener"></a></div>
 <footer>© AYS Soft</footer>
 </div>
 <script>
 (function(){
-const T={
-ru:{h1:"Попробуйте прежде, чем заказать",sub:"Живые демо Telegram-ботов и приложений. Всё работает прямо в браузере, данные никуда не отправляются.",hb:"Боты для записи клиентов",ha:"Приложения",tryit:"Попробовать демо",
- bots:["Салон красоты","Барбершоп","Массаж","Маникюр","Кондитерская","Автосервис"],apps:["Цели, привычки, покупки, финансы","Замеры окон, дверей, полов и смета","Поиск работы с ИИ и радар заказов","База клиентов с шифрованием"],zamer:"AYS Замер",
- cta:"Хочу такой же для своего бизнеса",msg:"Здравствуйте! Посмотрел демо на сайте AYS Soft. Хочу такой же для своего бизнеса."},
-uk:{h1:"Спробуйте, перш ніж замовити",sub:"Живі демо Telegram-ботів і застосунків. Усе працює просто в браузері, дані нікуди не надсилаються.",hb:"Боти для запису клієнтів",ha:"Застосунки",tryit:"Спробувати демо",
- bots:["Салон краси","Барбершоп","Масаж","Манікюр","Кондитерська","Автосервіс"],apps:["Цілі, звички, покупки, фінанси","Заміри вікон, дверей, підлог і кошторис","Пошук роботи з ШІ та радар замовлень","База клієнтів із шифруванням"],zamer:"AYS Замір",
- cta:"Хочу такий самий для свого бізнесу",msg:"Вітаю! Подивився демо на сайті AYS Soft. Хочу такий самий для свого бізнесу."},
-pl:{h1:"Wypróbuj, zanim zamówisz",sub:"Działające demo botów Telegram i aplikacji. Wszystko działa w przeglądarce, dane nigdzie nie są wysyłane.",hb:"Boty do zapisów klientów",ha:"Aplikacje",tryit:"Wypróbuj demo",
- bots:["Salon urody","Barber shop","Masaż","Manicure","Cukiernia","Warsztat samochodowy"],apps:["Cele, nawyki, zakupy, finanse","Pomiary okien, drzwi, podłóg i kosztorys","Szukanie pracy z AI i radar zleceń","Baza klientów z szyfrowaniem"],zamer:"AYS Pomiar",
- cta:"Chcę taki sam dla mojej firmy",msg:"Dzień dobry! Obejrzałem demo na stronie AYS Soft. Chcę taki sam dla mojej firmy."},
-en:{h1:"Try it before you order",sub:"Live demos of Telegram bots and apps. Everything runs right in your browser, no data is sent anywhere.",hb:"Client booking bots",ha:"Apps",tryit:"Try the demo",
- bots:["Beauty salon","Barbershop","Massage","Nail studio","Bakery","Car service"],apps:["Goals, habits, shopping, finances","Measuring windows, doors, floors + quote","AI job search and order radar","Client database with encryption"],zamer:"AYS Measure",
- cta:"I want the same for my business",msg:"Hello! I saw the demos on the AYS Soft site. I want the same for my business."},
-de:{h1:"Erst testen, dann bestellen",sub:"Live-Demos von Telegram-Bots und Apps. Alles läuft direkt im Browser, es werden keine Daten gesendet.",hb:"Buchungs-Bots für Kunden",ha:"Apps",tryit:"Demo testen",
- bots:["Kosmetikstudio","Barbershop","Massage","Nagelstudio","Konditorei","Autowerkstatt"],apps:["Ziele, Gewohnheiten, Einkäufe, Finanzen","Aufmaß für Fenster, Türen, Böden + Angebot","KI-Jobsuche und Auftragsradar","Kundendatenbank mit Verschlüsselung"],zamer:"AYS Aufmaß",
- cta:"Ich möchte so etwas für mein Geschäft",msg:"Hallo! Ich habe die Demos auf der AYS Soft Seite gesehen. Ich möchte so etwas für mein Geschäft."}};
-const LL=[["ru","RU"],["uk","UA"],["pl","PL"],["en","EN"],["de","DE"]], N=["beauty","barber","massage","nails","bakery","auto"], NI=["💇‍♀️","💈","💆","💅","🎂","🔧"];
-let lang; try{ lang=localStorage.getItem("ays-demo-lang"); }catch(e){}
-if(!T[lang]){ lang="ru"; for(const x of (navigator.languages||[navigator.language||""])){ let n=String(x).slice(0,2).toLowerCase(); if(n==="ua") n="uk"; if(T[n]){ lang=n; break; } } }
-const el=id=>document.getElementById(id);
-function card(href,icon,title,sub){ const a=document.createElement("a"); a.className="c"; a.href=href;
-  a.innerHTML='<span class="i"></span><span><span class="t"></span><small></small></span>';
-  a.querySelector(".i").textContent=icon; a.querySelector(".t").textContent=title; a.querySelector("small").textContent=sub; return a; }
-function r(){ const t=T[lang]; document.documentElement.lang=lang;
-  el("h1").textContent=t.h1; el("sub").textContent=t.sub; el("hb").textContent="🤖 "+t.hb; el("ha").textContent="📱 "+t.ha;
-  const ls=el("langs"); ls.replaceChildren(...LL.map(([k,l])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=l; b.setAttribute("aria-pressed",String(k===lang));
-    b.onclick=()=>{ lang=k; try{ localStorage.setItem("ays-demo-lang",k); }catch(e){} r(); }; return b; }));
-  el("bots").replaceChildren(...N.map((n,i)=>card("bot.html?niche="+n,NI[i],t.bots[i],t.tryit)));
-  el("apps").replaceChildren(card("app.html?app=ayslife","🌳","AYS Life",t.apps[0]),card("app.html?app=zamer","📐",t.zamer,t.apps[1]),
-    card("app.html?app=jobradar","📡","JobRadar",t.apps[2]),card("app.html?app=database","🗂️","AYS Database",t.apps[3]));
-  const c=el("cta"); c.textContent=t.cta+" →"; c.href="https://t.me/AutomationPythonDeveloper?text="+encodeURIComponent(t.msg); }
-r();
+const TG = "AutomationPythonDeveloper";
+const AYSLIFE_APK = "https://github.com/AYSSoft2000/AYSLife-releases/releases/latest/download/AYSLife.apk";
+/* тексты интерфейса */
+const UI = {
+ru:{h1:"Попробуйте прежде, чем заказать",sub:"Мои приложения, программы и Telegram-боты. У многих есть живое демо прямо в браузере — данные никуда не отправляются.",
+ all:"Все",sec:{bots:"Боты и автоматизации",android:"Android-приложения",windows:"Программы для Windows",family:"Для семьи и детей"},
+ demo:"Демо",tryit:"Попробовать",order:"Хочу такое",apk:"Скачать APK",soon:"Демо скоро",niches:"Выберите нишу:",
+ cta:"Обсудить свой проект",msg:"Здравствуйте! Посмотрел сайт AYS Soft. Хочу обсудить проект.",want:"Здравствуйте! Интересует «{n}» с сайта AYS Soft."},
+uk:{h1:"Спробуйте, перш ніж замовити",sub:"Мої застосунки, програми та Telegram-боти. У багатьох є живе демо просто в браузері — дані нікуди не надсилаються.",
+ all:"Усі",sec:{bots:"Боти й автоматизації",android:"Android-застосунки",windows:"Програми для Windows",family:"Для родини та дітей"},
+ demo:"Демо",tryit:"Спробувати",order:"Хочу таке",apk:"Завантажити APK",soon:"Демо скоро",niches:"Оберіть нішу:",
+ cta:"Обговорити свій проєкт",msg:"Вітаю! Подивився сайт AYS Soft. Хочу обговорити проєкт.",want:"Вітаю! Цікавить «{n}» із сайту AYS Soft."},
+pl:{h1:"Wypróbuj, zanim zamówisz",sub:"Moje aplikacje, programy i boty Telegram. Wiele z nich ma działające demo w przeglądarce — dane nigdzie nie są wysyłane.",
+ all:"Wszystko",sec:{bots:"Boty i automatyzacje",android:"Aplikacje Android",windows:"Programy dla Windows",family:"Dla rodziny i dzieci"},
+ demo:"Demo",tryit:"Wypróbuj",order:"Chcę takie",apk:"Pobierz APK",soon:"Demo wkrótce",niches:"Wybierz branżę:",
+ cta:"Porozmawiajmy o Twoim projekcie",msg:"Dzień dobry! Obejrzałem stronę AYS Soft. Chcę porozmawiać o projekcie.",want:"Dzień dobry! Interesuje mnie «{n}» ze strony AYS Soft."},
+en:{h1:"Try it before you order",sub:"My apps, programs and Telegram bots. Many have a live demo right in your browser — no data is sent anywhere.",
+ all:"All",sec:{bots:"Bots & automation",android:"Android apps",windows:"Windows programs",family:"For family & kids"},
+ demo:"Demo",tryit:"Try it",order:"I want this",apk:"Download APK",soon:"Demo soon",niches:"Pick a business:",
+ cta:"Discuss your project",msg:"Hello! I saw the AYS Soft site and would like to discuss a project.",want:"Hello! I'm interested in «{n}» from the AYS Soft site."},
+de:{h1:"Erst testen, dann bestellen",sub:"Meine Apps, Programme und Telegram-Bots. Viele haben eine Live-Demo direkt im Browser — es werden keine Daten gesendet.",
+ all:"Alle",sec:{bots:"Bots & Automatisierung",android:"Android-Apps",windows:"Windows-Programme",family:"Für Familie & Kinder"},
+ demo:"Demo",tryit:"Testen",order:"Das will ich",apk:"APK herunterladen",soon:"Demo bald",niches:"Branche wählen:",
+ cta:"Ihr Projekt besprechen",msg:"Hallo! Ich habe die AYS Soft Seite gesehen und möchte ein Projekt besprechen.",want:"Hallo! Ich interessiere mich für «{n}» von der AYS Soft Seite."}};
+/* каталог: [раздел, иконка, названия, описания, платформы, ссылка на демо, доп.] */
+const L5 = (ru,uk,pl,en,de) => ({ru,uk,pl,en,de});
+const NICHES = [["beauty","💇‍♀️",L5("Салон","Салон","Salon","Salon","Salon")],["barber","💈",L5("Барбер","Барбер","Barber","Barber","Barber")],["massage","💆",L5("Массаж","Масаж","Masaż","Massage","Massage")],
+  ["nails","💅",L5("Маникюр","Манікюр","Manicure","Nails","Nägel")],["bakery","🎂",L5("Кондитерская","Кондитерська","Cukiernia","Bakery","Konditorei")],["auto","🔧",L5("Автосервис","Автосервіс","Warsztat","Car service","Werkstatt")]];
+const ITEMS = [
+ {s:"bots",ic:"📅",v:"1.1.1",demo:"bot.html?niche=beauty",niches:true,tags:["Telegram"],
+  n:L5("Бот записи клиентов","Бот запису клієнтів","Bot do zapisów klientów","Client booking bot","Buchungs-Bot"),
+  d:L5("Услуга → мастер → день → время, напоминания, перенос и отмена, кабинет владельца.","Послуга → майстер → день → час, нагадування, перенесення й скасування, кабінет власника.","Usługa → specjalista → dzień → godzina, przypomnienia, przełożenie i odwołanie, panel właściciela.","Service → staff → day → time, reminders, reschedule and cancel, owner panel.","Leistung → Mitarbeiter → Tag → Uhrzeit, Erinnerungen, Verschieben und Absagen, Inhaberbereich.")},
+ {s:"bots",ic:"⏱️",tags:["Telegram"],n:L5("TimeOfWork — учёт рабочего времени","TimeOfWork — облік робочого часу","TimeOfWork — ewidencja czasu pracy","TimeOfWork — work time tracking","TimeOfWork — Arbeitszeiterfassung"),
+  d:L5("Начало и конец смены только на объекте — проверка по геолокации. Отчёты, выгрузка в Excel.","Початок і кінець зміни лише на об’єкті — перевірка за геолокацією. Звіти, вивантаження в Excel.","Start i koniec zmiany tylko na budowie — kontrola geolokalizacji. Raporty, eksport do Excel.","Shift check-in only at the work site, verified by location. Reports and Excel export.","Schichtbeginn und -ende nur am Einsatzort, per Standort geprüft. Berichte, Excel-Export.")},
+ {s:"bots",ic:"🌐",tags:["Web"],n:L5("Онлайн-запись на сайте","Онлайн-запис на сайті","Rezerwacje online na stronie","Online booking page","Online-Buchung auf der Website"),
+  d:L5("Страница записи для тех, у кого нет сайта: баннер, услуги, календарь, админка закрывает дни и часы.","Сторінка запису для тих, хто не має сайту: банер, послуги, календар, адмінка закриває дні й години.","Strona rezerwacji dla firm bez strony: baner, usługi, kalendarz, admin zamyka dni i godziny.","A booking page for businesses without a site: banner, services, calendar, admin closes days and hours.","Buchungsseite für Firmen ohne Website: Banner, Leistungen, Kalender, Admin sperrt Tage und Stunden.")},
+ {s:"android",ic:"🌳",v:"1.1.0",demo:"app.html?app=ayslife",apk:AYSLIFE_APK,tags:["Android"],n:L5("AYS Life","AYS Life","AYS Life","AYS Life","AYS Life"),
+  d:L5("Цели с ИИ-разбивкой на шаги, привычки, покупки, финансы — в одном приложении.","Цілі з ШІ-розбиттям на кроки, звички, покупки, фінанси — в одному застосунку.","Cele z podziałem na kroki przez AI, nawyki, zakupy, finanse — w jednej aplikacji.","Goals broken into steps by AI, habits, shopping, finances — in one app.","Ziele mit KI-Schritten, Gewohnheiten, Einkäufe, Finanzen — in einer App.")},
+ {s:"android",ic:"📐",v:"2.1.1",demo:"app.html?app=zamer",tags:["Android"],n:L5("AYS Замер","AYS Замір","AYS Pomiar","AYS Measure","AYS Aufmaß"),
+  d:L5("Для замерщика: окна, двери, полы, стены, лестницы. Эскизы, расчёт материалов, смета и PDF клиенту.","Для замірника: вікна, двері, підлоги, стіни, сходи. Ескізи, розрахунок матеріалів, кошторис і PDF клієнту.","Dla pomiarowca: okna, drzwi, podłogi, ściany, schody. Szkice, materiały, kosztorys i PDF dla klienta.","For measurers: windows, doors, floors, walls, stairs. Sketches, materials, quote and PDF for the client.","Für Aufmesser: Fenster, Türen, Böden, Wände, Treppen. Skizzen, Material, Angebot und PDF.")},
+ {s:"android",ic:"📡",v:"1.2.3",demo:"app.html?app=jobradar",tags:["Android"],n:L5("JobRadar","JobRadar","JobRadar","JobRadar","JobRadar"),
+  d:L5("Поиск работы удалённо и в своём городе, ИИ сравнивает с резюме. Отдельный радар заказов Freelancehunt.","Пошук роботи віддалено й у своєму місті, ШІ порівнює з резюме. Окремий радар замовлень Freelancehunt.","Szukanie pracy zdalnej i w mieście, AI porównuje z CV. Osobny radar zleceń Freelancehunt.","Remote and local job search, AI matches your CV. Separate Freelancehunt order radar.","Jobsuche remote und vor Ort, KI vergleicht mit dem Lebenslauf. Eigenes Freelancehunt-Auftragsradar.")},
+ {s:"android",ic:"🗂️",v:"1.1.0",demo:"app.html?app=database",tags:["Android"],n:L5("AYS Database","AYS Database","AYS Database","AYS Database","AYS Database"),
+  d:L5("База клиентов по сферам: услуги, договорённости, доступы клиента в зашифрованном виде, копия в любое облако.","База клієнтів за сферами: послуги, домовленості, доступи клієнта в зашифрованому вигляді, копія в будь-яку хмару.","Baza klientów według branż: usługi, ustalenia, zaszyfrowane dostępy, kopia w dowolnej chmurze.","Client database by field: services, agreements, encrypted client logins, backup to any cloud.","Kundendatenbank nach Branche: Leistungen, Absprachen, verschlüsselte Zugänge, Kopie in jede Cloud.")},
+ {s:"android",ic:"🎬",v:"1.0.0",tags:["Android","Windows"],n:L5("AYS Video Builder","AYS Video Builder","AYS Video Builder","AYS Video Builder","AYS Video Builder"),
+  d:L5("Промо-ролик за минуты: заставка, слайды услуг, контакты → MP4 для YouTube, Reels или квадрат.","Промо-ролик за хвилини: заставка, слайди послуг, контакти → MP4 для YouTube, Reels чи квадрат.","Film promocyjny w kilka minut: intro, slajdy usług, kontakty → MP4 na YouTube, Reels lub kwadrat.","Promo video in minutes: intro, service slides, contacts → MP4 for YouTube, Reels or square.","Promo-Video in Minuten: Intro, Leistungsfolien, Kontakte → MP4 für YouTube, Reels oder Quadrat.")},
+ {s:"android",ic:"🧹",v:"1.1",tags:["Android"],n:L5("PhoneKit","PhoneKit","PhoneKit","PhoneKit","PhoneKit"),
+  d:L5("Без root: отключить интернет любому приложению (и рекламу в играх), чистка мусора, работа с APK.","Без root: вимкнути інтернет будь-якому застосунку (і рекламу в іграх), чищення сміття, робота з APK.","Bez roota: odetnij internet dowolnej aplikacji (i reklamy w grach), czyszczenie śmieci, APK.","No root: cut internet for any app (and in-game ads), junk cleaning, APK tools.","Ohne Root: Internet für jede App sperren (auch Werbung in Spielen), Müll entfernen, APK-Tools.")},
+ {s:"android",ic:"🗜️",v:"1.0",tags:["Android"],n:L5("Архиватор","Архіватор","Archiwizator","Archiver","Archivierer"),
+  d:L5("Сфотографировал — получил архив и отправил в мессенджер одним нажатием.","Сфотографував — отримав архів і надіслав у месенджер одним натисканням.","Zrób zdjęcia — dostajesz archiwum i wysyłasz je jednym dotknięciem.","Take photos — get an archive and send it to a messenger in one tap.","Fotos machen — Archiv erhalten und mit einem Tipp senden.")},
+ {s:"android",ic:"🎲",v:"1.1.0",tags:["Android"],n:L5("Монти Холл","Монті Голл","Monty Hall","Monty Hall","Monty Hall"),
+  d:L5("Игра-тренажёр знаменитого парадокса: 3 или 10 дверей, статистика, автосимуляция и объяснение.","Гра-тренажер відомого парадоксу: 3 або 10 дверей, статистика, автосимуляція і пояснення.","Gra o słynnym paradoksie: 3 lub 10 drzwi, statystyki, symulacja i wyjaśnienie.","A game about the famous paradox: 3 or 10 doors, stats, auto-simulation and explanation.","Spiel zum berühmten Paradoxon: 3 oder 10 Türen, Statistik, Simulation und Erklärung.")},
+ {s:"android",ic:"🪪",v:"1.0",tags:["Android"],n:L5("Генератор визиток","Генератор візиток","Generator wizytówek","Business card maker","Visitenkarten-Generator"),
+  d:L5("Визитка за пару минут прямо на телефоне — готовый файл для печати или отправки.","Візитка за пару хвилин просто на телефоні — готовий файл для друку чи надсилання.","Wizytówka w kilka minut na telefonie — gotowy plik do druku lub wysłania.","A business card in a couple of minutes on your phone — ready to print or send.","Visitenkarte in wenigen Minuten am Handy — fertig zum Drucken oder Senden.")},
+ {s:"windows",ic:"💽",tags:["Windows"],n:L5("DiskTidy","DiskTidy","DiskTidy","DiskTidy","DiskTidy"),
+  d:L5("Порядок на компьютере: мусор и кэши, что занимает место, дубликаты, похожие фото, автозагрузка, драйверы.","Порядок на комп’ютері: сміття і кеші, що займає місце, дублікати, схожі фото, автозавантаження, драйвери.","Porządek w komputerze: śmieci i cache, co zajmuje miejsce, duplikaty, podobne zdjęcia, autostart, sterowniki.","A tidy PC: junk and caches, what takes space, duplicates, similar photos, startup, drivers.","Ordnung am PC: Müll und Caches, Platzfresser, Duplikate, ähnliche Fotos, Autostart, Treiber.")},
+ {s:"windows",ic:"🔎",tags:["Windows"],n:L5("Поиск дубликатов","Пошук дублікатів","Wyszukiwarka duplikatów","Duplicate finder","Duplikatsuche"),
+  d:L5("Находит одинаковые файлы по содержимому и помогает безопасно удалить лишние копии.","Знаходить однакові файли за вмістом і допомагає безпечно видалити зайві копії.","Znajduje identyczne pliki po zawartości i pomaga bezpiecznie usunąć kopie.","Finds identical files by content and helps remove extra copies safely.","Findet gleiche Dateien nach Inhalt und entfernt überflüssige Kopien sicher.")},
+ {s:"windows",ic:"🔮",v:"2.2",tags:["Windows"],n:L5("Генератор метафорических карт","Генератор метафоричних карт","Generator kart metaforycznych","Metaphoric card generator","Generator metaphorischer Karten"),
+  d:L5("Создаёт колоды МАК с помощью ИИ: описание → картинка карты → папка с готовой колодой.","Створює колоди МАК за допомогою ШІ: опис → зображення карти → папка з готовою колодою.","Tworzy talie kart metaforycznych z AI: opis → obraz karty → folder z talią.","Creates metaphoric card decks with AI: description → card image → ready deck folder.","Erstellt metaphorische Kartendecks mit KI: Beschreibung → Kartenbild → fertiges Deck.")},
+ {s:"windows",ic:"🌳",tags:["Windows","Web"],n:L5("Боевая Янка","Бойова Янка","Bojowa Janka","Battle Yanka","Kampf-Janka"),
+  d:L5("Tower defense: лесные звери защищают Древний Дуб от роботов-лесорубов. Работает без интернета.","Tower defense: лісові звірі захищають Давній Дуб від роботів-лісорубів. Працює без інтернету.","Tower defense: leśne zwierzęta bronią Pradawnego Dębu przed robotami-drwalami. Działa offline.","Tower defense: forest animals protect the Ancient Oak from lumberjack robots. Works offline.","Tower Defense: Waldtiere schützen die Uralte Eiche vor Holzfäller-Robotern. Offline spielbar.")},
+ {s:"family",ic:"📍",v:"1.0.0",tags:["Android"],n:L5("Рядом","Поруч","Blisko","Nearby","In der Nähe"),
+  d:L5("Два телефона связываются кодом и видят, где каждый. Передачу места можно выключить в любой момент.","Два телефони з’єднуються кодом і бачать, де кожен. Передачу місця можна вимкнути будь-коли.","Dwa telefony łączą się kodem i widzą swoje położenie. Udostępnianie można wyłączyć w każdej chwili.","Two phones pair with a code and see each other's location. Sharing can be turned off at any time.","Zwei Handys koppeln sich per Code und sehen den Standort. Teilen jederzeit abschaltbar.")},
+ {s:"family",ic:"🔐",v:"0.6.3",tags:["Windows"],n:L5("AYS Kids Lock","AYS Kids Lock","AYS Kids Lock","AYS Kids Lock","AYS Kids Lock"),
+  d:L5("Компьютер ребёнка открывается на минуты, заработанные заданиями. Коды разблокировки работают без интернета.","Комп’ютер дитини відкривається на хвилини, зароблені завданнями. Коди розблокування працюють без інтернету.","Komputer dziecka odblokowuje się na minuty zarobione zadaniami. Kody działają offline.","The child's PC unlocks for minutes earned by tasks. Unlock codes work offline.","Der Kinder-PC öffnet sich für Minuten, die durch Aufgaben verdient werden. Codes offline.")},
+ {s:"family",ic:"🧠",v:"0.5",tags:["Windows"],n:L5("LogicCraft","LogicCraft","LogicCraft","LogicCraft","LogicCraft"),
+  d:L5("Головоломка: из логических элементов шаг за шагом собираешь собственный компьютер.","Головоломка: з логічних елементів крок за кроком збираєш власний комп’ютер.","Łamigłówka: krok po kroku budujesz komputer z bramek logicznych.","Puzzle game: build your own computer from logic gates, step by step.","Rätselspiel: Baue Schritt für Schritt einen Computer aus Logikgattern.")},
+ {s:"family",ic:"⛏️",v:"0.2.3",tags:["Web"],n:L5("Куболенд","Куболенд","Kostkoland","Cubeland","Würfelland"),
+  d:L5("Мирный блочный мир: строишь и добываешь руду, решая задачи. Работает в браузере.","Мирний блоковий світ: будуєш і добуваєш руду, розв’язуючи задачі. Працює в браузері.","Spokojny świat z klocków: budujesz i wydobywasz rudę, rozwiązując zadania. W przeglądarce.","A peaceful block world: build and mine ore by solving tasks. Runs in the browser.","Friedliche Blockwelt: bauen und Erz abbauen durch gelöste Aufgaben. Im Browser.")},
+ {s:"family",ic:"🤖",v:"0.9.17",tags:["Web"],n:L5("РобоМастер","РобоМайстер","RoboMistrz","RoboMaker","RoboMeister"),
+  d:L5("Поделки вместо смартфона: пошаговые инструкции, как в LEGO, с законами физики и химии.","Саморобки замість смартфона: покрокові інструкції, як у LEGO, із законами фізики й хімії.","Majsterkowanie zamiast smartfona: instrukcje krok po kroku jak w LEGO, z fizyką i chemią.","Crafts instead of a smartphone: LEGO-style step-by-step guides with physics and chemistry.","Basteln statt Smartphone: Schritt-für-Schritt-Anleitungen wie bei LEGO, mit Physik und Chemie.")}];
+const SECS = ["bots","android","windows","family"];
+const LL = [["ru","RU"],["uk","UA"],["pl","PL"],["en","EN"],["de","DE"]];
+let lang; try{ lang = localStorage.getItem("ays-demo-lang"); }catch(e){}
+if(!UI[lang]){ lang = "ru"; for(const x of (navigator.languages || [navigator.language || ""])){ let n = String(x).slice(0,2).toLowerCase(); if(n === "ua") n = "uk"; if(UI[n]){ lang = n; break; } } }
+let tab = "all";
+const $ = id => document.getElementById(id);
+const E = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+const tg = text => "https://t.me/" + TG + "?text=" + encodeURIComponent(text);
+function card(it){
+  const u = UI[lang], c = E("div","c"), hd = E("div","hd"), tx = E("div");
+  hd.append(E("span","i",it.ic), tx); tx.append(E("div","t",it.n[lang]));
+  const tags = E("div","tags"); it.tags.forEach(t => tags.append(E("span","tag",t)));
+  if(it.v) tags.append(E("span","tag","v" + it.v));
+  if(it.demo) tags.append(E("span","tag demo","▶ " + u.demo));
+  tx.append(tags);
+  c.append(hd, E("div","d",it.d[lang]));
+  const acts = E("div","acts");
+  const link = (href, cls, text, blank) => { const a = E("a", cls, text); a.href = href; if(blank){ a.target = "_blank"; a.rel = "noopener"; } acts.append(a); };
+  if(it.niches){
+    c.append(E("div","d",u.niches));
+    NICHES.forEach(([k, ic, nm]) => link("bot.html?niche=" + k, "s", ic + " " + nm[lang]));
+    const br = E("div"); br.style.flexBasis = "100%"; acts.append(br);
+  } else if(it.demo) link(it.demo, "p", "▶ " + u.tryit);
+  if(it.apk) link(it.apk, "s", "⬇ " + u.apk, true);
+  link(tg(u.want.replace("{n}", it.n[lang])), it.demo && !it.niches ? "s" : "p", u.order, true);
+  c.append(acts);
+  return c;
+}
+function render(){
+  const u = UI[lang]; document.documentElement.lang = lang;
+  $("h1").textContent = u.h1; $("sub").textContent = u.sub;
+  $("langs").replaceChildren(...LL.map(([k, l]) => { const b = E("button", null, l); b.type = "button"; b.setAttribute("aria-pressed", String(k === lang));
+    b.onclick = () => { lang = k; try{ localStorage.setItem("ays-demo-lang", k); }catch(e){} render(); }; return b; }));
+  $("tabs").replaceChildren(...["all", ...SECS].map(k => { const b = E("button", null, k === "all" ? u.all : u.sec[k]); b.type = "button"; b.setAttribute("aria-pressed", String(k === tab));
+    b.onclick = () => { tab = k; render(); }; return b; }));
+  const list = $("list"); list.replaceChildren();
+  SECS.filter(s => tab === "all" || tab === s).forEach(s => {
+    list.append(E("h2", null, u.sec[s]));
+    const g = E("div","g"); ITEMS.filter(it => it.s === s).forEach(it => g.append(card(it))); list.append(g);
+  });
+  const c = $("cta"); c.textContent = u.cta + " →"; c.href = tg(u.msg);
+}
+render();
 })();
 </script></body></html>
