@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="icon" href="favicon.ico">
 <title>Демо приложений AYS Soft</title>
 <style>
 :root{--accent:#1747C9;--ink:#13202A;--muted:#64748B;--line:#DCE3EA;--surface:#FFFFFF;--soft:#F1F5F9;--bg:#F6F8FA;--ok:#15803D;--danger:#B91C1C;--warn:#B45309}
@@ -88,6 +89,19 @@ textarea.in{resize:vertical;min-height:60px}
 .cta a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--accent);color:#fff;font-weight:700;border-radius:14px;padding:11px 20px;box-shadow:0 10px 22px -12px var(--accent);text-align:center}
 .cta a:hover{filter:brightness(1.08)}
 @media (prefers-reduced-motion: reduce){.spin{animation:none}}
+
+/* ===== стиль AYS Soft (логотип): тёмно-синий фон, голубой градиент ===== */
+html,body{background:#010713;color:#E6EEF9}
+body{background:radial-gradient(120% 60% at 85% 0%,rgba(12,184,251,.16),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(10,134,220,.14),transparent 60%),#010713}
+.title{color:#E6EEF9}
+.title .nm{font-weight:800;letter-spacing:.01em}
+.pill{background:linear-gradient(135deg,#4fdcff,#0a86dc);color:#010713}
+.seg{background:rgba(255,255,255,.05);border-color:#1B2A44}
+.seg button{color:#93A4C3}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,#4fdcff,#0a86dc);color:#010713}
+.cta a{background:linear-gradient(135deg,#22ccff,#0a86dc);color:#fff;box-shadow:0 10px 26px -10px rgba(12,184,251,.7)}
+.brandmark{height:22px;width:auto;flex:none}
+.stage{color:#13202A}
 </style>
 </head>
 <body>
@@ -757,7 +771,7 @@ function render(){
   const cta = X.cta();
   root.replaceChildren(
     h("div",{class:"bar"},
-      h("div",{class:"title"}, h("span",{"aria-hidden":"true",text:X.icon}), h("span",{class:"nm",text:tx(X.name)}), h("span",{class:"pill",text:L("Демо","Демо")})),
+      h("div",{class:"title"}, h("img",{class:"brandmark",src:"assets/sign.svg",alt:"AYS Soft"}), h("span",{"aria-hidden":"true",text:X.icon}), h("span",{class:"nm",text:tx(X.name)}), h("span",{class:"pill",text:L("Демо","Демо")})),
       h("div",{class:"seg",role:"group","aria-label":L("Язык","Мова")},
         LANGS.map(([k, lb]) => h("button",{type:"button","aria-pressed":lang === k ? "true" : "false",onclick:()=>{ lang = k; saveLang(k); render(); },text:lb})))),
     h("div",{class:"stage"}, device),

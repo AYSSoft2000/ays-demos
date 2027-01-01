@@ -1,32 +1,75 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AYS Soft — демо ботов и приложений</title>
-<style>body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#13202A;background:#F6F8FA}
-.w{max-width:720px;margin:0 auto;padding:24px 16px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 8px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.seg{display:inline-flex;background:#fff;border:1px solid #DCE3EA;border-radius:999px;padding:3px}
-.seg button{border:0;background:none;padding:6px 10px;border-radius:999px;font:600 13.5px system-ui,sans-serif;color:#64748B;cursor:pointer}
-.seg button[aria-pressed="true"]{background:#13202A;color:#fff}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-a{display:block;background:#fff;border:1px solid #DCE3EA;border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none;font-weight:600}
-a:hover{border-color:#1747C9}p{color:#64748B;margin:0}</style></head>
-<body><div class="w"><div class="top"><h1>AYS Soft</h1><div class="seg" id="langs"></div></div><p id="sub"></p>
-<h2 id="hb"></h2><div class="g" id="bots"></div><h2 id="ha"></h2><div class="g" id="apps"></div></div>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#010713;--card:#07111F;--line:#15243B;--ink:#E6EEF9;--muted:#93A4C3;--c1:#4fdcff;--c2:#0cb8fb;--c3:#0a86dc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(70% 40% at 90% 0%,rgba(12,184,251,.18),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(10,134,220,.15),transparent 70%),var(--bg)}
+.w{max-width:880px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{height:46px;width:auto;display:block}
+.seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 10px;border-radius:999px;font:700 13px system-ui,sans-serif;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--c1),var(--c3));color:var(--bg)}
+.hero{margin:34px 0 8px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,40px);line-height:1.1;letter-spacing:-.01em;
+  background:linear-gradient(135deg,#fff 30%,var(--c1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--muted);max-width:56ch}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--c1);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--c3),transparent)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+a.c{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;color:inherit;text-decoration:none;font-weight:700;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.c:hover{border-color:var(--c2);transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(12,184,251,.7)}
+a.c .i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(12,184,251,.1);border:1px solid rgba(12,184,251,.25);flex:none}
+a.c small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.cta{margin-top:34px;text-align:center}
+.cta a{display:inline-block;text-decoration:none;color:#fff;font-weight:800;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#22ccff,var(--c3));box-shadow:0 12px 30px -12px rgba(12,184,251,.8)}
+footer{margin-top:36px;text-align:center;color:#5B6B8A;font-size:13px}
+</style></head>
+<body><div class="w">
+<div class="top"><img class="logo" src="assets/logo.svg" alt="AYS Soft"><div class="seg" id="langs"></div></div>
+<div class="hero"><h1 id="h1"></h1><p id="sub"></p></div>
+<h2 id="hb"></h2><div class="g" id="bots"></div>
+<h2 id="ha"></h2><div class="g" id="apps"></div>
+<div class="cta"><a id="cta" target="_blank" rel="noopener"></a></div>
+<footer>© AYS Soft</footer>
+</div>
 <script>
 (function(){
-const T={ru:["Демо Telegram-ботов и приложений. Всё работает прямо в браузере.","🤖 Боты для записи","📱 Приложения",["💇‍♀️ Салон красоты","💈 Барбершоп","💆 Массаж","💅 Маникюр","🎂 Кондитерская","🔧 Автосервис"],"AYS Замер"],
-uk:["Демо Telegram-ботів і застосунків. Усе працює просто в браузері.","🤖 Боти для запису","📱 Застосунки",["💇‍♀️ Салон краси","💈 Барбершоп","💆 Масаж","💅 Манікюр","🎂 Кондитерська","🔧 Автосервіс"],"AYS Замір"],
-pl:["Demo botów Telegram i aplikacji. Wszystko działa w przeglądarce.","🤖 Boty do zapisów","📱 Aplikacje",["💇‍♀️ Salon urody","💈 Barber shop","💆 Masaż","💅 Manicure","🎂 Cukiernia","🔧 Warsztat"],"AYS Pomiar"],
-en:["Demos of Telegram bots and apps. Everything runs right in the browser.","🤖 Booking bots","📱 Apps",["💇‍♀️ Beauty salon","💈 Barbershop","💆 Massage","💅 Nails","🎂 Bakery","🔧 Car service"],"AYS Measure"],
-de:["Demos von Telegram-Bots und Apps. Alles läuft direkt im Browser.","🤖 Buchungs-Bots","📱 Apps",["💇‍♀️ Kosmetikstudio","💈 Barbershop","💆 Massage","💅 Nagelstudio","🎂 Konditorei","🔧 Autowerkstatt"],"AYS Aufmaß"]};
-const L=[["ru","RU"],["uk","UA"],["pl","PL"],["en","EN"],["de","DE"]], N=["beauty","barber","massage","nails","bakery","auto"];
+const T={
+ru:{h1:"Попробуйте прежде, чем заказать",sub:"Живые демо Telegram-ботов и приложений. Всё работает прямо в браузере, данные никуда не отправляются.",hb:"Боты для записи клиентов",ha:"Приложения",tryit:"Попробовать демо",
+ bots:["Салон красоты","Барбершоп","Массаж","Маникюр","Кондитерская","Автосервис"],apps:["Цели, привычки, покупки, финансы","Замеры окон, дверей, полов и смета","Поиск работы с ИИ и радар заказов","База клиентов с шифрованием"],zamer:"AYS Замер",
+ cta:"Хочу такой же для своего бизнеса",msg:"Здравствуйте! Посмотрел демо на сайте AYS Soft. Хочу такой же для своего бизнеса."},
+uk:{h1:"Спробуйте, перш ніж замовити",sub:"Живі демо Telegram-ботів і застосунків. Усе працює просто в браузері, дані нікуди не надсилаються.",hb:"Боти для запису клієнтів",ha:"Застосунки",tryit:"Спробувати демо",
+ bots:["Салон краси","Барбершоп","Масаж","Манікюр","Кондитерська","Автосервіс"],apps:["Цілі, звички, покупки, фінанси","Заміри вікон, дверей, підлог і кошторис","Пошук роботи з ШІ та радар замовлень","База клієнтів із шифруванням"],zamer:"AYS Замір",
+ cta:"Хочу такий самий для свого бізнесу",msg:"Вітаю! Подивився демо на сайті AYS Soft. Хочу такий самий для свого бізнесу."},
+pl:{h1:"Wypróbuj, zanim zamówisz",sub:"Działające demo botów Telegram i aplikacji. Wszystko działa w przeglądarce, dane nigdzie nie są wysyłane.",hb:"Boty do zapisów klientów",ha:"Aplikacje",tryit:"Wypróbuj demo",
+ bots:["Salon urody","Barber shop","Masaż","Manicure","Cukiernia","Warsztat samochodowy"],apps:["Cele, nawyki, zakupy, finanse","Pomiary okien, drzwi, podłóg i kosztorys","Szukanie pracy z AI i radar zleceń","Baza klientów z szyfrowaniem"],zamer:"AYS Pomiar",
+ cta:"Chcę taki sam dla mojej firmy",msg:"Dzień dobry! Obejrzałem demo na stronie AYS Soft. Chcę taki sam dla mojej firmy."},
+en:{h1:"Try it before you order",sub:"Live demos of Telegram bots and apps. Everything runs right in your browser, no data is sent anywhere.",hb:"Client booking bots",ha:"Apps",tryit:"Try the demo",
+ bots:["Beauty salon","Barbershop","Massage","Nail studio","Bakery","Car service"],apps:["Goals, habits, shopping, finances","Measuring windows, doors, floors + quote","AI job search and order radar","Client database with encryption"],zamer:"AYS Measure",
+ cta:"I want the same for my business",msg:"Hello! I saw the demos on the AYS Soft site. I want the same for my business."},
+de:{h1:"Erst testen, dann bestellen",sub:"Live-Demos von Telegram-Bots und Apps. Alles läuft direkt im Browser, es werden keine Daten gesendet.",hb:"Buchungs-Bots für Kunden",ha:"Apps",tryit:"Demo testen",
+ bots:["Kosmetikstudio","Barbershop","Massage","Nagelstudio","Konditorei","Autowerkstatt"],apps:["Ziele, Gewohnheiten, Einkäufe, Finanzen","Aufmaß für Fenster, Türen, Böden + Angebot","KI-Jobsuche und Auftragsradar","Kundendatenbank mit Verschlüsselung"],zamer:"AYS Aufmaß",
+ cta:"Ich möchte so etwas für mein Geschäft",msg:"Hallo! Ich habe die Demos auf der AYS Soft Seite gesehen. Ich möchte so etwas für mein Geschäft."}};
+const LL=[["ru","RU"],["uk","UA"],["pl","PL"],["en","EN"],["de","DE"]], N=["beauty","barber","massage","nails","bakery","auto"], NI=["💇‍♀️","💈","💆","💅","🎂","🔧"];
 let lang; try{ lang=localStorage.getItem("ays-demo-lang"); }catch(e){}
 if(!T[lang]){ lang="ru"; for(const x of (navigator.languages||[navigator.language||""])){ let n=String(x).slice(0,2).toLowerCase(); if(n==="ua") n="uk"; if(T[n]){ lang=n; break; } } }
+const el=id=>document.getElementById(id);
+function card(href,icon,title,sub){ const a=document.createElement("a"); a.className="c"; a.href=href;
+  a.innerHTML='<span class="i"></span><span><span class="t"></span><small></small></span>';
+  a.querySelector(".i").textContent=icon; a.querySelector(".t").textContent=title; a.querySelector("small").textContent=sub; return a; }
 function r(){ const t=T[lang]; document.documentElement.lang=lang;
-  sub.textContent=t[0]; hb.textContent=t[1]; ha.textContent=t[2];
-  langs.innerHTML=""; L.forEach(([k,l])=>{ const b=document.createElement("button"); b.textContent=l; b.setAttribute("aria-pressed",k===lang); b.onclick=()=>{ lang=k; try{ localStorage.setItem("ays-demo-lang",k); }catch(e){} r(); }; langs.append(b); });
-  bots.innerHTML=N.map((n,i)=>`<a href="bot.html?niche=${n}">${t[3][i]}</a>`).join("");
-  apps.innerHTML=`<a href="app.html?app=ayslife">🌳 AYS Life</a><a href="app.html?app=zamer">📐 ${t[4]}</a><a href="app.html?app=jobradar">📡 JobRadar</a><a href="app.html?app=database">🗂️ AYS Database</a>`; }
+  el("h1").textContent=t.h1; el("sub").textContent=t.sub; el("hb").textContent="🤖 "+t.hb; el("ha").textContent="📱 "+t.ha;
+  const ls=el("langs"); ls.replaceChildren(...LL.map(([k,l])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=l; b.setAttribute("aria-pressed",String(k===lang));
+    b.onclick=()=>{ lang=k; try{ localStorage.setItem("ays-demo-lang",k); }catch(e){} r(); }; return b; }));
+  el("bots").replaceChildren(...N.map((n,i)=>card("bot.html?niche="+n,NI[i],t.bots[i],t.tryit)));
+  el("apps").replaceChildren(card("app.html?app=ayslife","🌳","AYS Life",t.apps[0]),card("app.html?app=zamer","📐",t.zamer,t.apps[1]),
+    card("app.html?app=jobradar","📡","JobRadar",t.apps[2]),card("app.html?app=database","🗂️","AYS Database",t.apps[3]));
+  const c=el("cta"); c.textContent=t.cta+" →"; c.href="https://t.me/AutomationPythonDeveloper?text="+encodeURIComponent(t.msg); }
 r();
 })();
 </script></body></html>

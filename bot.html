@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="icon" href="favicon.ico">
 <title>Симулятор Telegram-бота для записи клиентов</title>
 <style>
 :root{
@@ -89,6 +90,19 @@ button{cursor:pointer}
   border-radius:14px;padding:11px 20px;box-shadow:0 10px 22px -12px var(--accent);text-align:center}
 .cta a:hover{filter:brightness(1.08)}
 @media (prefers-reduced-motion: reduce){.typing i{animation:none;opacity:.7}}
+
+/* ===== стиль AYS Soft (логотип): тёмно-синий фон, голубой градиент ===== */
+html,body{background:#010713;color:#E6EEF9}
+body{background:radial-gradient(120% 60% at 85% 0%,rgba(12,184,251,.16),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(10,134,220,.14),transparent 60%),#010713}
+.title{color:#E6EEF9}
+.title .nm{font-weight:800;letter-spacing:.01em}
+.pill{background:linear-gradient(135deg,#4fdcff,#0a86dc);color:#010713}
+.seg{background:rgba(255,255,255,.05);border-color:#1B2A44}
+.seg button{color:#93A4C3}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,#4fdcff,#0a86dc);color:#010713}
+.cta a{background:linear-gradient(135deg,#22ccff,#0a86dc);color:#fff;box-shadow:0 10px 26px -10px rgba(12,184,251,.7)}
+.brandmark{height:22px;width:auto;flex:none}
+.stage{color:#13202A}
 </style>
 </head>
 <body>
@@ -655,7 +669,7 @@ function render(){
   const ctaHref = "https://t.me/"+CONTACT_TG+"?text="+encodeURIComponent(T("ctaMsg", {n:nm(N.name)}));
   app.replaceChildren(
     h("div",{class:"bar"},
-      h("div",{class:"title"}, h("span",{"aria-hidden":"true",text:N.icon}), h("span",{class:"nm",text:nm(N.name)}), h("span",{class:"pill",text:T("demo")})),
+      h("div",{class:"title"}, h("img",{class:"brandmark",src:"assets/sign.svg",alt:"AYS Soft"}), h("span",{"aria-hidden":"true",text:N.icon}), h("span",{class:"nm",text:nm(N.name)}), h("span",{class:"pill",text:T("demo")})),
       h("div",{class:"ctrls"},
         seg(T("lang"), LANGS.map(([k, lb]) => [lb, lang === k, () => setLang(k)])),
         seg(T("mode"), [[T("tabClient"), S.tab === "client", () => { S.tab = "client"; render(); }, S.dot.client],
